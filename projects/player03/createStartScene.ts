@@ -20,6 +20,9 @@ import {
   StandardMaterial,
   Texture,
   AbstractMesh,
+  MeshAssetTask,
+  TransformNode,
+  AnimationGroup,
 } from "@babylonjs/core";
 
 
@@ -35,22 +38,21 @@ function createGround(scene: Scene) {
     { width: 24, height: 24 },
     scene
   );
-  
- let groundMaterial = new StandardMaterial("groundMaterial", scene);
 
-let grassTexture = new Texture
-(
-  "./assets/textures/grass.jpg",
-  scene
-);
+  let groundMaterial = new StandardMaterial("groundMaterial", scene);
 
-grassTexture.uScale = 8; // Repeat the texture 8 times in the U direction
-grassTexture.vScale = 8;// Repeat the texture 8 times in the V direction
+  let grassTexture = new Texture(
+    "./assets/textures/grass.jpg",
+    scene
+  );
 
-groundMaterial.diffuseTexture = grassTexture; // Set the grass texture as the diffuse texture of the material
-ground.material = groundMaterial; // Apply the material to the ground mesh
+  grassTexture.uScale = 8;
+  grassTexture.vScale = 8;
 
-    // Create a static box shape.
+  groundMaterial.diffuseTexture = grassTexture;
+  ground.material = groundMaterial;
+
+  // Create a static box shape.
   let groundAggregate = new PhysicsAggregate(ground, PhysicsShapeType.BOX, { mass: 0 }, scene);
   return groundAggregate;
 }
@@ -107,6 +109,58 @@ function createBox2(scene: Scene) {
   return box;
 }
 
+function createBox3(scene: Scene) {
+  let box = MeshBuilder.CreateBox("box3", { width: 1, height: 1 }, scene);
+  box.position = new Vector3(3, 2, 3);
+
+  var texture = new StandardMaterial("reflective3", scene);
+  texture.ambientTexture = new Texture("./assets/textures/wood.jpg", scene);
+  texture.diffuseColor = new Color3(1, 1, 1);
+  box.material = texture;
+
+  new PhysicsAggregate(box, PhysicsShapeType.BOX, {mass: 0.2, restitution:0.1, friction:0.4}, scene);
+  return box;
+}
+
+function createBox4(scene: Scene) {
+  let box = MeshBuilder.CreateBox("box4", { width: 1, height: 1 }, scene);
+  box.position = new Vector3(-4, 2, -3);
+
+  var texture = new StandardMaterial("reflective4", scene);
+  texture.ambientTexture = new Texture("./assets/textures/wood.jpg", scene);
+  texture.diffuseColor = new Color3(1, 1, 1);
+  box.material = texture;
+
+  new PhysicsAggregate(box, PhysicsShapeType.BOX, {mass: 0.2, restitution:0.1, friction:0.4}, scene);
+  return box;
+}
+
+function createBox5(scene: Scene) {
+  let box = MeshBuilder.CreateBox("box5", { width: 1, height: 1 }, scene);
+  box.position = new Vector3(5, 2, -4);
+
+  var texture = new StandardMaterial("reflective5", scene);
+  texture.ambientTexture = new Texture("./assets/textures/wood.jpg", scene);
+  texture.diffuseColor = new Color3(1, 1, 1);
+  box.material = texture;
+
+  new PhysicsAggregate(box, PhysicsShapeType.BOX, {mass: 0.2, restitution:0.1, friction:0.4}, scene);
+  return box;
+}
+
+function createBox6(scene: Scene) {
+  let box = MeshBuilder.CreateBox("box6", { width: 1, height: 1 }, scene);
+  box.position = new Vector3(-5, 4, 4);
+
+  var texture = new StandardMaterial("reflective6", scene);
+  texture.ambientTexture = new Texture("./assets/textures/wood.jpg", scene);
+  texture.diffuseColor = new Color3(1, 1, 1);
+  box.material = texture;
+
+  new PhysicsAggregate(box, PhysicsShapeType.BOX, {mass: 0.2, restitution:0.1, friction:0.4}, scene);
+  return box;
+}
+
 function mergeAndAggregate(mesh: AbstractMesh[], scene: Scene) {
   // Filter meshes with geometry
   const meshesWithGeometry = mesh.filter(
@@ -123,9 +177,44 @@ function mergeAndAggregate(mesh: AbstractMesh[], scene: Scene) {
   }
 }
 
-function addAssets(scene: Scene) {
+function addAssets(
+  scene: Scene,
+  sceneData: {
+    farmer?: TransformNode;
+    farmerIdleAnimation?: AnimationGroup;
+    farmerWalkAnimation?: AnimationGroup;
+  }
+) {
   // add fixed scene objects here (mass 0)
   const assetsManager = new AssetsManager(scene);
+
+  const farmer: MeshAssetTask = assetsManager.addMeshTask(
+    "farmer task",
+    "",
+    "./assets/men/",
+    "Farmer.gltf"
+  );
+
+  farmer.onSuccess = function (task) {
+    const root = task.loadedMeshes[0];
+
+    const farmerPivot = new TransformNode("farmer-pivot", scene);
+    root!.parent = farmerPivot;
+
+    sceneData.farmer = farmerPivot;
+
+    sceneData.farmerIdleAnimation = task.loadedAnimationGroups.find(
+      (animationGroup) => animationGroup.name === "Idle"
+    );
+
+    sceneData.farmerWalkAnimation = task.loadedAnimationGroups.find(
+      (animationGroup) => animationGroup.name === "Walk"
+    );
+
+    sceneData.farmerIdleAnimation?.start(true);
+  };
+
+  // Trees
   const tree1 = assetsManager.addMeshTask(
     "tree1 task",
     "",
@@ -135,20 +224,19 @@ function addAssets(scene: Scene) {
   tree1.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
     const tree1Clone = root.clone("tree1_clone", null);
-    // tree1
-    root.position = new Vector3(9, 0, -8);
+
+    root.position = new Vector3(10, 0, 8);
     root.scaling = new Vector3(0.9, 0.9, 0.9);
-    mergeAndAggregate(task.loadedMeshes, scene );
-    // Cloned tree1
-    tree1Clone!.position = new Vector3(9, 0, 8);
-    tree1Clone!.scaling = new Vector3(0.8, 0.8, 0.8);
-    // Get clone and all its child meshes as an array
-    const cloneMeshes = [tree1Clone!, ...tree1Clone!.getChildMeshes()];
-    mergeAndAggregate(cloneMeshes, scene);
-    
+    mergeAndAggregate(task.loadedMeshes, scene);
+
+    if (tree1Clone) {
+      tree1Clone.position = new Vector3(-10, 0, 8);
+      tree1Clone.scaling = new Vector3(0.8, 0.8, 0.8);
+      const cloneMeshes = [tree1Clone, ...tree1Clone.getChildMeshes()];
+      mergeAndAggregate(cloneMeshes, scene);
+    }
   };
 
- 
   const tree2 = assetsManager.addMeshTask(
     "tree2 task",
     "",
@@ -157,16 +245,18 @@ function addAssets(scene: Scene) {
   );
   tree2.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
-    const tree2Clone = root.clone("tree1_clone", null);
-    root.position = new Vector3	(0, 0, -10);
+    const tree2Clone = root.clone("tree2_clone", null);
+
+    root.position = new Vector3(-10, 0, -8);
     root.scaling = new Vector3(0.85, 0.85, 0.85);
-    mergeAndAggregate(task.loadedMeshes, scene );
-    // Cloned tree2
-    tree2Clone!.position = new Vector3	(-9, 0, -8);
-    tree2Clone!.scaling = new Vector3(0.9, 0.9, 0.9);
-        // Get clone and all its child meshes as an array
-    const cloneMeshes = [tree2Clone!, ...tree2Clone!.getChildMeshes()];
-    mergeAndAggregate(cloneMeshes, scene);
+    mergeAndAggregate(task.loadedMeshes, scene);
+
+    if (tree2Clone) {
+      tree2Clone.position = new Vector3(10, 0, -8);
+      tree2Clone.scaling = new Vector3(0.9, 0.9, 0.9);
+      const cloneMeshes = [tree2Clone, ...tree2Clone.getChildMeshes()];
+      mergeAndAggregate(cloneMeshes, scene);
+    }
   };
 
   const tree3 = assetsManager.addMeshTask(
@@ -178,19 +268,20 @@ function addAssets(scene: Scene) {
   tree3.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
     const tree3Clone = root.clone("tree3_clone", null);
-    root.position = new Vector3	(-9, 0, 0);
+
+    root.position = new Vector3(0, 0, 10);
     root.scaling = new Vector3(0.9, 0.9, 0.9);
-    mergeAndAggregate(task.loadedMeshes, scene );
-    // Cloned tree3
-    tree3Clone!.position = new Vector3	(-9, 0, 8);
-    tree3Clone!.scaling = new Vector3(0.75, 0.75, 0.75);
-           // Get clone and all its child meshes as an array
-    const cloneMeshes = [tree3Clone!, ...tree3Clone!.getChildMeshes()];
-    mergeAndAggregate(cloneMeshes, scene); 
+    mergeAndAggregate(task.loadedMeshes, scene);
+
+    if (tree3Clone) {
+      tree3Clone.position = new Vector3(0, 0, -10);
+      tree3Clone.scaling = new Vector3(0.75, 0.75, 0.75);
+      const cloneMeshes = [tree3Clone, ...tree3Clone.getChildMeshes()];
+      mergeAndAggregate(cloneMeshes, scene);
+    }
   };
 
-
-
+  // Short grass
   const grass1 = assetsManager.addMeshTask(
     "grass1 task",
     "",
@@ -222,6 +313,7 @@ function addAssets(scene: Scene) {
     });
   };
 
+  // Wispy grass
   const grass2 = assetsManager.addMeshTask(
     "grass2 task",
     "",
@@ -251,6 +343,7 @@ function addAssets(scene: Scene) {
     });
   };
 
+  // Bushes
   const bush1 = assetsManager.addMeshTask(
     "bush1 task",
     "",
@@ -276,6 +369,7 @@ function addAssets(scene: Scene) {
     });
   };
 
+  // Flowers
   const flowers1 = assetsManager.addMeshTask(
     "flowers1 task",
     "",
@@ -302,7 +396,6 @@ function addAssets(scene: Scene) {
     });
   };
 
-
   assetsManager.onTaskErrorObservable.add(function (task) {
     console.log(
       "task failed",
@@ -310,6 +403,7 @@ function addAssets(scene: Scene) {
       task.errorObject.exception
     );
   });
+
   return assetsManager;
 }
 
@@ -320,12 +414,18 @@ export default async function createStartScene(engine: Engine) {
     light?: HemisphericLight;
     ground?: PhysicsAggregate;
     camera?: Camera;
-    box1?:Mesh;
-    box2?:Mesh;
+    box1?: Mesh;
+    box2?: Mesh;
+    box3?: Mesh;
+    box4?: Mesh;
+    box5?: Mesh;
+    box6?: Mesh;
+    farmer?: TransformNode;
+    farmerIdleAnimation?: AnimationGroup;
+    farmerWalkAnimation?: AnimationGroup;
   }
 
   let that: SceneData = { scene: new Scene(engine) };
-
 
   const hk = await getHavok();
   that.scene.enablePhysics(new Vector3(0, -9.81, 0), new HavokPlugin(true, hk));
@@ -337,7 +437,13 @@ export default async function createStartScene(engine: Engine) {
   that.camera = createArcRotateCamera(that.scene);
   that.box1 = createBox1(that.scene);
   that.box2 = createBox2(that.scene);
-  const assetsManager = addAssets(that.scene);
+  that.box3 = createBox3(that.scene);
+  that.box4 = createBox4(that.scene);
+  that.box5 = createBox5(that.scene);
+  that.box6 = createBox6(that.scene);
+
+  const assetsManager = addAssets(that.scene, that);
   assetsManager.load();
+
   return that;
 }

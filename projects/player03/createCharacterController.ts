@@ -1,4 +1,6 @@
 
+import "@babylonjs/loaders/glTF/2.0";
+
 import {
   Scene,
   Vector3,
@@ -10,19 +12,22 @@ import {
   StandardMaterial,
   Color3,
 } from "@babylonjs/core";
+import type { SceneData } from "./interfaces";
 
-export function createCharacterController(scene: Scene) {
+export function createCharacterController(sceneData: SceneData) {
+  const scene = sceneData.scene;
+
   // Character state machine
   let characterState = "ON_GROUND";
   const inAirSpeed = 8.0;
   const onGroundSpeed = 10;
   const jumpHeight = 1.5;
   const characterGravity = new Vector3(0, -18, 0);
-  
+
   // Input tracking
   let keyInput = new Vector3(0, 0, 0);
   let wantJump = false;
-  
+
   // Character orientation
   let characterOrientation = Quaternion.Identity();
   let forwardLocalSpace = new Vector3(0, 0, 1);
@@ -36,13 +41,14 @@ export function createCharacterController(scene: Scene) {
     scene
   );
   displayCapsule.position = new Vector3(0, h / 2, 0);
-  
+
   // Apply material for visibility
   const capsuleMat = new StandardMaterial("capsuleMat", scene);
   capsuleMat.diffuseColor = new Color3(0.8, 0.2, 0.2);
   capsuleMat.emissiveColor = new Color3(0.3, 0.1, 0.1);
   displayCapsule.material = capsuleMat;
-  
+  displayCapsule.isVisible = false;
+
   // Debug: log initial position
   console.log("Capsule initial position:", displayCapsule.position);
 
@@ -136,7 +142,33 @@ export function createCharacterController(scene: Scene) {
 
   // Sync visual mesh with physics controller every frame
   scene.onBeforeRenderObservable.add(() => {
-    displayCapsule.position.copyFrom(characterController.getPosition());
+    const position = characterController.getPosition();
+    displayCapsule.position.copyFrom(position);
+
+    const farmer = sceneData.farmer;
+    if (!farmer) return;
+
+    farmer.position.set(position.x, position.y - h / 2, position.z);
+
+    const velocity = characterController.getVelocity();
+    const isMoving = velocity.x * velocity.x + velocity.z * velocity.z > 0.01;
+    const animation = isMoving
+      ? sceneData.farmerWalkAnimation
+      : sceneData.farmerIdleAnimation;
+
+    if (animation && !animation.isPlaying) {
+      sceneData.farmerIdleAnimation?.stop();
+      sceneData.farmerWalkAnimation?.stop();
+      animation.start(true);
+    }
+
+    if (isMoving) {
+      farmer.rotationQuaternion = Quaternion.RotationYawPitchRoll(
+        Math.atan2(velocity.x, velocity.z),
+        0,
+        0
+      );
+    }
   });
 
   // Update physics each frame
@@ -160,7 +192,7 @@ export function createCharacterController(scene: Scene) {
   // Keyboard input handler
   scene.onKeyboardObservable.add((kbInfo) => {
     const key = kbInfo.event.key;
-    
+
     switch (kbInfo.type) {
       case KeyboardEventTypes.KEYDOWN:
         if (key === "w" || key === "ArrowUp") {
