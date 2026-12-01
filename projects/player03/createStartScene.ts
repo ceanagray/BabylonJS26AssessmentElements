@@ -1,3 +1,4 @@
+
 //import "@babylonjs/core/Debug/debugLayer";
 //import "@babylonjs/inspector";
 import "@babylonjs/loaders/glTF/2.0";
@@ -31,10 +32,24 @@ function createLight(scene: Scene) {
 function createGround(scene: Scene) {
   let ground = MeshBuilder.CreateGround(
     "ground",
-    { width: 16, height: 16 },
+    { width: 24, height: 24 },
     scene
   );
   
+ let groundMaterial = new StandardMaterial("groundMaterial", scene);
+
+let grassTexture = new Texture
+(
+  "./assets/textures/grass.jpg",
+  scene
+);
+
+grassTexture.uScale = 8; // Repeat the texture 8 times in the U direction
+grassTexture.vScale = 8;// Repeat the texture 8 times in the V direction
+
+groundMaterial.diffuseTexture = grassTexture; // Set the grass texture as the diffuse texture of the material
+ground.material = groundMaterial; // Apply the material to the ground mesh
+
     // Create a static box shape.
   let groundAggregate = new PhysicsAggregate(ground, PhysicsShapeType.BOX, { mass: 0 }, scene);
   return groundAggregate;
@@ -121,11 +136,11 @@ function addAssets(scene: Scene) {
     const root = task.loadedMeshes[0]!;
     const tree1Clone = root.clone("tree1_clone", null);
     // tree1
-    root.position = new Vector3(5, 0, 2);
+    root.position = new Vector3(9, 0, -8);
     root.scaling = new Vector3(0.9, 0.9, 0.9);
     mergeAndAggregate(task.loadedMeshes, scene );
     // Cloned tree1
-    tree1Clone!.position = new Vector3(0, 0, 6);
+    tree1Clone!.position = new Vector3(9, 0, 8);
     tree1Clone!.scaling = new Vector3(0.8, 0.8, 0.8);
     // Get clone and all its child meshes as an array
     const cloneMeshes = [tree1Clone!, ...tree1Clone!.getChildMeshes()];
@@ -143,11 +158,11 @@ function addAssets(scene: Scene) {
   tree2.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
     const tree2Clone = root.clone("tree1_clone", null);
-    root.position = new Vector3(0, 0, 2);
+    root.position = new Vector3	(0, 0, -10);
     root.scaling = new Vector3(0.85, 0.85, 0.85);
     mergeAndAggregate(task.loadedMeshes, scene );
     // Cloned tree2
-    tree2Clone!.position = new Vector3(-5, 0, 6);
+    tree2Clone!.position = new Vector3	(-9, 0, -8);
     tree2Clone!.scaling = new Vector3(0.9, 0.9, 0.9);
         // Get clone and all its child meshes as an array
     const cloneMeshes = [tree2Clone!, ...tree2Clone!.getChildMeshes()];
@@ -163,15 +178,128 @@ function addAssets(scene: Scene) {
   tree3.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
     const tree3Clone = root.clone("tree3_clone", null);
-    root.position = new Vector3(-5, 0, 2);
+    root.position = new Vector3	(-9, 0, 0);
     root.scaling = new Vector3(0.9, 0.9, 0.9);
     mergeAndAggregate(task.loadedMeshes, scene );
     // Cloned tree3
-    tree3Clone!.position = new Vector3(5, 0, 6);
+    tree3Clone!.position = new Vector3	(-9, 0, 8);
     tree3Clone!.scaling = new Vector3(0.75, 0.75, 0.75);
            // Get clone and all its child meshes as an array
     const cloneMeshes = [tree3Clone!, ...tree3Clone!.getChildMeshes()];
     mergeAndAggregate(cloneMeshes, scene); 
+  };
+
+
+
+  const grass1 = assetsManager.addMeshTask(
+    "grass1 task",
+    "",
+    "./assets/nature/glTF/",
+    "Grass_Common_Short.gltf"
+  );
+  grass1.onSuccess = function (task) {
+    const root = task.loadedMeshes[0]!;
+
+    const positions = [
+      new Vector3(-9, 0, -5),
+      new Vector3(-6, 0, -8),
+      new Vector3(-3, 0, 9),
+      new Vector3(3, 0, -8),
+      new Vector3(6, 0, 9),
+      new Vector3(9, 0, -3),
+      new Vector3(-9, 0, 5),
+      new Vector3(8, 0, 5),
+      new Vector3(-5, 0, 5),
+      new Vector3(5, 0, -5)
+    ];
+
+    positions.forEach((position, i) => {
+      const grass = i === 0 ? root : root.clone("grass1_" + i, null);
+      if (grass) {
+        grass.position.copyFrom(position);
+        grass.scaling = new Vector3(1, 1, 1);
+      }
+    });
+  };
+
+  const grass2 = assetsManager.addMeshTask(
+    "grass2 task",
+    "",
+    "./assets/nature/glTF/",
+    "Grass_Wispy_Short.gltf"
+  );
+  grass2.onSuccess = function (task) {
+    const root = task.loadedMeshes[0]!;
+
+    const positions = [
+      new Vector3(-8, 0, -9),
+      new Vector3(-4, 0, -6),
+      new Vector3(0, 0, 10),
+      new Vector3(4, 0, 8),
+      new Vector3(8, 0, -8),
+      new Vector3(9, 0, 2),
+      new Vector3(-9, 0, 2),
+      new Vector3(6, 0, 5)
+    ];
+
+    positions.forEach((position, i) => {
+      const grass = i === 0 ? root : root.clone("grass2_" + i, null);
+      if (grass) {
+        grass.position.copyFrom(position);
+        grass.scaling = new Vector3(1, 1, 1);
+      }
+    });
+  };
+
+  const bush1 = assetsManager.addMeshTask(
+    "bush1 task",
+    "",
+    "./assets/nature/glTF/",
+    "Bush_Common_Flowers.gltf"
+  );
+  bush1.onSuccess = function (task) {
+    const root = task.loadedMeshes[0]!;
+
+    const positions = [
+      new Vector3(-10, 0, 3),
+      new Vector3(10, 0, -5),
+      new Vector3(-6, 0, 10),
+      new Vector3(5, 0, 10)
+    ];
+
+    positions.forEach((position, i) => {
+      const bush = i === 0 ? root : root.clone("bush1_" + i, null);
+      if (bush) {
+        bush.position.copyFrom(position);
+        bush.scaling = new Vector3(0.8, 0.8, 0.8);
+      }
+    });
+  };
+
+  const flowers1 = assetsManager.addMeshTask(
+    "flowers1 task",
+    "",
+    "./assets/nature/glTF/",
+    "Flower_4_Group.gltf"
+  );
+  flowers1.onSuccess = function (task) {
+    const root = task.loadedMeshes[0]!;
+
+    const positions = [
+      new Vector3(-10, 0, -6),
+      new Vector3(10, 0, 6),
+      new Vector3(-5, 0, -10),
+      new Vector3(5, 0, -10),
+      new Vector3(9, 0, 9)
+    ];
+
+    positions.forEach((position, i) => {
+      const flower = i === 0 ? root : root.clone("flowers1_" + i, null);
+      if (flower) {
+        flower.position.copyFrom(position);
+        flower.scaling = new Vector3(0.8, 0.8, 0.8);
+      }
+    });
   };
 
 

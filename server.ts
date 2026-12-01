@@ -1,3 +1,4 @@
+
 import { file } from "bun";
 
 const PORT = 3000;
@@ -23,7 +24,7 @@ Bun.serve({
     let path = url.pathname;
 
     if (path === "/") {
-        path = "/projects/testcard1/index.html";
+        path = "/website/index.html";
     } else if (path.endsWith("/")) {
         // Serve index.html for directory requests
         path = path + "index.html";
