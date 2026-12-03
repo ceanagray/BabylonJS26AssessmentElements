@@ -76,24 +76,6 @@ export default function createStartGui(engine: Engine) {
     "120px",
     guiData.advancedTexture,
   );
-  guiData.button3 = createSceneButton(
-    guiData.scene,
-    "but3",
-    "3",
-    3,
-    "50px",
-    "120px",
-    guiData.advancedTexture,
-  );
-  guiData.button4 = createSceneButton(
-    guiData.scene,
-    "but4",
-    "4",
-    4,
-    "150px",
-    "120px",
-    guiData.advancedTexture,
-  );
   guiData.camera = createArcRotateCamera(guiData.scene);
 
   return guiData;

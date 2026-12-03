@@ -1,4 +1,3 @@
-
 import "@babylonjs/loaders/glTF/2.0";
 import { getHavok } from "./havok";
 import {
@@ -54,6 +53,100 @@ function createGround(scene: Scene) {
 
   return groundAggregate;
 }
+
+
+function createJumpPlatforms(scene: Scene) // New function to create jumping platforms and boxes
+{
+  // Create the first jumping platform
+  const platform1 = MeshBuilder.CreateBox 
+  (
+    "platform1",
+    { width: 10, height: 0.5, depth: 10 }, // Dimensions of the platform
+    scene
+  );
+
+  platform1.position = new Vector3(17, 0.5, 0); // Position the platform beside the main ground
+
+  const platformMaterial1 = new StandardMaterial("platformMaterial1", scene); // Create a material for the platform
+  const platformGrass1 = new Texture("./assets/nature/textures/grass.jpg", scene); // Create a grass texture for the platform
+  platformGrass1.uScale = 4; // Scale the texture to repeat it across the platform
+  platformGrass1.vScale = 4; // Scale the texture to repeat it across the platform
+  platformMaterial1.diffuseTexture = platformGrass1;
+  platform1.material = platformMaterial1; // Assign the material to the platform
+
+  new PhysicsAggregate
+  (
+    platform1,
+    PhysicsShapeType.BOX,
+    { mass: 0 },
+    scene
+  );
+
+  // Create the second jumping platform
+  const platform2 = MeshBuilder.CreateBox(
+    "platform2",
+    { width: 10, height: 0.5, depth: 10 },
+    scene
+  );
+
+  platform2.position = new Vector3(-17, 1, 0);
+
+  const platformMaterial2 = new StandardMaterial("platformMaterial2", scene); // Create a material for the second platform
+  const platformGrass2 = new Texture("./assets/nature/textures/grass.jpg", scene); // Create a grass texture for the second platform
+  platformGrass2.uScale = 4; // Scale the texture to repeat it across the second platform
+  platformGrass2.vScale = 4; // Scale the texture to repeat it across the second platform
+  platformMaterial2.diffuseTexture = platformGrass2; // Assign the texture to the material
+  platform2.material = platformMaterial2; //  Assign the material to the second platform
+
+  new PhysicsAggregate(
+    platform2,
+    PhysicsShapeType.BOX,
+    { mass: 0 },
+    scene
+  );
+
+  // Create a box on the first platform
+  const box7 = MeshBuilder.CreateBox
+  (
+    "box7",
+    { width: 1, height: 1 },
+    scene
+  );
+
+  box7.position = new Vector3(18, 1.25, 1); // Position the box on top of the first platform
+
+  const boxMaterial7 = new StandardMaterial("boxMaterial7", scene); // Create a material for the box
+  boxMaterial7.ambientTexture = new Texture("./assets/nature/textures/wood.jpg", scene); // Create a wood texture for the box
+  box7.material = boxMaterial7;
+
+  new PhysicsAggregate(
+    box7,
+    PhysicsShapeType.BOX,
+    { mass: 0.2, restitution: 0.1, friction: 0.4 },
+    scene
+  );
+
+  // Create a box on the second platform
+  const box8 = MeshBuilder.CreateBox(
+    "box8",
+    { width: 1, height: 1 },
+    scene
+  );
+
+  box8.position = new Vector3(-18, 1.75, 1); // Position the box on top of the second platform
+
+  const boxMaterial8 = new StandardMaterial("boxMaterial8", scene); // Create a material for the box
+  boxMaterial8.ambientTexture = new Texture("./assets/nature/textures/wood.jpg", scene); // Create a wood texture for the box
+  box8.material = boxMaterial8; // Assign the material to the box
+
+  new PhysicsAggregate(
+    box8,
+    PhysicsShapeType.BOX,
+    { mass: 0.2, restitution: 0.1, friction: 0.4 },
+    scene
+  );
+}
+
 
 function createArcRotateCamera(scene: Scene) {
   let camAlpha = -Math.PI / 2,
@@ -266,6 +359,7 @@ function addAssets(
   tree1.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
     const tree1Clone = root.clone("tree1_clone", null);
+    const platformTree1 = root.clone("platformTree1", null);
 
     root.position = new Vector3(10, 0, 8);
     root.scaling = new Vector3(0.9, 0.9, 0.9);
@@ -276,6 +370,13 @@ function addAssets(
       tree1Clone.scaling = new Vector3(0.8, 0.8, 0.8);
       const cloneMeshes = [tree1Clone, ...tree1Clone.getChildMeshes()];
       mergeAndAggregate(cloneMeshes, scene);
+    }
+
+    if (platformTree1) {
+      platformTree1.position = new Vector3(14, 0.75, -2);
+      platformTree1.scaling = new Vector3(0.9, 0.9, 0.9);
+      const platformTreeMeshes = [platformTree1, ...platformTree1.getChildMeshes()];
+      mergeAndAggregate(platformTreeMeshes, scene);
     }
   };
 
@@ -289,6 +390,7 @@ function addAssets(
   tree2.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
     const tree2Clone = root.clone("tree2_clone", null);
+    const platformTree2 = root.clone("platformTree2", null);
 
     root.position = new Vector3(-10, 0, -8);
     root.scaling = new Vector3(0.85, 0.85, 0.85);
@@ -299,6 +401,13 @@ function addAssets(
       tree2Clone.scaling = new Vector3(0.9, 0.9, 0.9);
       const cloneMeshes = [tree2Clone, ...tree2Clone.getChildMeshes()];
       mergeAndAggregate(cloneMeshes, scene);
+    }
+
+    if (platformTree2) {
+      platformTree2.position = new Vector3(-14, 1.25, -2);
+      platformTree2.scaling = new Vector3(0.85, 0.85, 0.85);
+      const platformTreeMeshes = [platformTree2, ...platformTree2.getChildMeshes()];
+      mergeAndAggregate(platformTreeMeshes, scene);
     }
   };
 
@@ -493,6 +602,7 @@ export default async function createStartScene(engine: Engine) {
   that.box4 = createBox4(that.scene);
   that.box5 = createBox5(that.scene);
   that.box6 = createBox6(that.scene);
+  createJumpPlatforms(that.scene);
 
   const assetsManager = addAssets(that.scene, that);
   assetsManager.load();

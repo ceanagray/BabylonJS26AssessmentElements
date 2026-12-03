@@ -4,6 +4,7 @@ import * as GUI from "@babylonjs/gui";
 
 import {
   Scene,
+  AbstractMesh,
   Vector3,
   MeshBuilder,
   PhysicsCharacterController,
@@ -12,11 +13,14 @@ import {
   KeyboardEventTypes,
   StandardMaterial,
   Color3,
+  ArcRotateCamera,
 } from "@babylonjs/core";
 import type { SceneData } from "./interfaces";
 
 export function createCharacterController(sceneData: SceneData) {
   const scene = sceneData.scene;
+  const followCamera = sceneData.camera as ArcRotateCamera; // Get the existing camera
+  const cameraTarget = followCamera.target.clone(); // Store the camera target
 
   // Character state machine
   let characterState = "ON_GROUND";
@@ -31,7 +35,15 @@ export function createCharacterController(sceneData: SceneData) {
   const maxSpeed = 20; // Maximum speed setting
   const speedStep = 1; // Step size for speed adjustment
 
- 
+  // Box collision tracking
+  const collisionBoxes = ["box1", "box2", "box3", "box4", "box5", "box6"]
+    .map((name) => scene.getMeshByName(name))
+    .filter((box): box is AbstractMesh => box !== null);
+
+  let collisionCount = 0;
+  let currentlyColliding = new Set<AbstractMesh>();
+
+
   // Create GUI
   const advancedTexture = GUI.AdvancedDynamicTexture.CreateFullscreenUI(
     "PlayerHUD",
@@ -51,7 +63,7 @@ export function createCharacterController(sceneData: SceneData) {
   const titleText = new GUI.TextBlock(); // Create a text block for the title
   titleText.text = "PLAYER CONTROLS"; // Set the title text
   titleText.height = "30px"; // Set the height of the title
-  titleText.color = "white"; // Set the title text colour
+  titleText.color = "#8db9ff"; // Set the title text colour
   titleText.fontSize = 18; // Set the title font size
   titleText.fontWeight = "bold"; // Make the title bold
   controls.addControl(titleText); // Add the title to the controls
@@ -66,7 +78,7 @@ export function createCharacterController(sceneData: SceneData) {
   const actualSpeedText = new GUI.TextBlock(); // Create a text block for displaying the actual speed
   actualSpeedText.text = "Current speed: 0.0"; // Set the initial actual speed
   actualSpeedText.height = "25px"; // Set the height of the actual speed text
-  actualSpeedText.color = "white"; // Set the actual speed text colour
+  actualSpeedText.color = "#c3ccdc"; // Set the actual speed text colour
   actualSpeedText.fontSize = 14; // Set the actual speed font size
   controls.addControl(actualSpeedText); // Add the actual speed text to the controls
 
@@ -79,7 +91,7 @@ export function createCharacterController(sceneData: SceneData) {
   minusButton.width = "65px"; // Set the width of the minus button
   minusButton.height = "35px"; // Set the height of the minus button
   minusButton.color = "white"; // Set the text colour of the minus button
-  minusButton.background = "#a83232"; // Set the background colour of the minus button
+  minusButton.background = "#3975bd"; // Set the background colour of the minus button
   minusButton.fontSize = 22; // Set the font size of the minus button
   buttonRow.addControl(minusButton); // Add the minus button to the button row
 
@@ -103,6 +115,20 @@ export function createCharacterController(sceneData: SceneData) {
     speedText.text = "Speed: " + playerSpeed; // Update the speed setting text
   });
 
+  // Display the number of box collisions
+  const collisionText = new GUI.TextBlock(); // Create a text block for displaying the number of box collisions
+  collisionText.text = "BOX COLLISIONS: 0"; // Set the initial collision count text
+  collisionText.width = "250px"; // Set the width of the collision text
+  collisionText.height = "45px"; // Set the height of the collision text
+  collisionText.color = "#8db9ff"; // Set the collision text colour
+  collisionText.fontSize = 18; // Set the collision text font size
+  collisionText.fontWeight = "bold"; // Make the collision text bold
+  collisionText.horizontalAlignment = GUI.Control.HORIZONTAL_ALIGNMENT_RIGHT; // Align the collision text to the right
+  collisionText.verticalAlignment = GUI.Control.VERTICAL_ALIGNMENT_TOP; // Align the collision text to the top
+  collisionText.textHorizontalAlignment = GUI.Control.HORIZONTAL_ALIGNMENT_CENTER; // Center the text horizontally within the control
+  collisionText.top = "20px"; // Set the distance from the top of the screen
+  collisionText.left = "-20px"; // Set the distance from the right side of the screen (negative value for right alignment)
+  advancedTexture.addControl(collisionText);
 
   // Input tracking
   let keyInput = new Vector3(0, 0, 0);
@@ -111,6 +137,12 @@ export function createCharacterController(sceneData: SceneData) {
   // Character orientation
   let characterOrientation = Quaternion.Identity();
   let forwardLocalSpace = new Vector3(0, 0, 1);
+
+  const getCameraRelativeInput = () => { // Get movement directions based on the camera
+    const forward = new Vector3(-Math.cos(followCamera.alpha), 0, -Math.sin(followCamera.alpha)); // Get the forward direction
+    const right = new Vector3(-Math.sin(followCamera.alpha), 0, Math.cos(followCamera.alpha)); // Get the right direction
+    return right.scale(keyInput.x).addInPlace(forward.scale(keyInput.z)); // Combine the movement directions
+  };
 
   // Create visual capsule mesh
   const h = 1.8;
@@ -168,9 +200,7 @@ export function createCharacterController(sceneData: SceneData) {
     let forwardWorld = forwardLocalSpace.applyRotationQuaternion(characterOrientation);
 
     if (characterState === "IN_AIR") {
-      let desiredVelocity = keyInput
-        .scale(inAirSpeed * (playerSpeed / onGroundSpeed))
-        .applyRotationQuaternion(characterOrientation);
+      let desiredVelocity = getCameraRelativeInput().scale(inAirSpeed * (playerSpeed / onGroundSpeed)); // Calculate movement relative to the camera
       let outputVelocity = characterController.calculateMovement(
         deltaTime,
         forwardWorld,
@@ -186,9 +216,7 @@ export function createCharacterController(sceneData: SceneData) {
       outputVelocity.addInPlace(characterGravity.scale(deltaTime));
       return outputVelocity;
     } else if (characterState === "ON_GROUND") {
-      let desiredVelocity = keyInput
-        .scale(playerSpeed)
-        .applyRotationQuaternion(characterOrientation);
+      let desiredVelocity = getCameraRelativeInput().scale(playerSpeed); // Calculate movement relative to the camera
 
       let outputVelocity = characterController.calculateMovement(
         deltaTime,
@@ -222,37 +250,64 @@ export function createCharacterController(sceneData: SceneData) {
 
   // Sync visual mesh with physics controller every frame
   scene.onBeforeRenderObservable.add(() => {
-    const position = characterController.getPosition();
-    displayCapsule.position.copyFrom(position);
+    const position = characterController.getPosition(); // Get the player's position
+    displayCapsule.position.copyFrom(position); // Move the capsule to the player's position
+// Check for box collisions
+   const newCollisions = new Set<AbstractMesh>();
 
-    const velocity = characterController.getVelocity();
+   collisionBoxes.forEach((box) => 
+    {
+    if (displayCapsule.intersectsMesh(box, false))
+       {
+        newCollisions.add(box);
 
-    const actualSpeed = Math.sqrt(
+    if (!currentlyColliding.has(box)) 
+      {
+      collisionCount++;
+      collisionText.text = "BOX COLLISIONS: " + collisionCount;
+      }
+        }
+    });
+
+    currentlyColliding = newCollisions;
+
+    const velocity = characterController.getVelocity(); // Get the player's movement speed
+
+    const deltaTime = scene.getEngine().getDeltaTime() / 1000; // Get the time between frames
+    const smoothFactor = 1 - Math.exp(-8 * deltaTime); // Set the camera smoothing speed
+
+    // Camera follow system
+    const targetPosition = new Vector3(position.x, position.y + h / 2, position.z); // Get the player's position for the camera
+    Vector3.LerpToRef(cameraTarget, targetPosition, smoothFactor, cameraTarget); // Smoothly move the camera target
+    followCamera.target.copyFrom(cameraTarget); // Move the camera with the player
+    followCamera.radius = 10; // Keep the camera at a fixed distance
+
+    const actualSpeed = Math.sqrt( // Calculate the player's horizontal speed
       velocity.x * velocity.x + velocity.z * velocity.z
     );
-    actualSpeedText.text = "Current speed: " + actualSpeed.toFixed(1);
+    actualSpeedText.text = "Current speed: " + actualSpeed.toFixed(1); // Display the current speed
 
-    const farmer = sceneData.farmer;
-    if (!farmer) return;
+    const farmer = sceneData.farmer; // Get the farmer model
+    if (!farmer) return; // Stop if the farmer model is not loaded
 
-    farmer.position.set(position.x, position.y - h / 2, position.z);
+    farmer.position.set(position.x, position.y - h / 2, position.z); // Move the farmer with the physics controller
 
-    const isMoving = velocity.x * velocity.x + velocity.z * velocity.z > 0.01;
-    const animation = isMoving
-      ? sceneData.farmerWalkAnimation
-      : sceneData.farmerIdleAnimation;
+    const isMoving = velocity.x * velocity.x + velocity.z * velocity.z > 0.01; // Check if the player is moving
+    const animation = isMoving // Choose the correct animation
+      ? sceneData.farmerWalkAnimation // Use walking animation when moving
+      : sceneData.farmerIdleAnimation; // Use idle animation when standing still
 
-    if (animation && !animation.isPlaying) {
-      sceneData.farmerIdleAnimation?.stop();
-      sceneData.farmerWalkAnimation?.stop();
-      animation.start(true);
+    if (animation && !animation.isPlaying) { // Check if the animation needs to change
+      sceneData.farmerIdleAnimation?.stop(); // Stop the idle animation
+      sceneData.farmerWalkAnimation?.stop(); // Stop the walking animation
+      animation.start(true); // Start the selected animation
     }
 
-    if (isMoving) {
-      farmer.rotationQuaternion = Quaternion.RotationYawPitchRoll(
-        Math.atan2(velocity.x, velocity.z),
-        0,
-        0
+    if (isMoving) { // Check if the player is moving
+      farmer.rotationQuaternion = Quaternion.RotationYawPitchRoll( // Rotate the farmer towards movement
+        Math.atan2(velocity.x, velocity.z), // Calculate the direction of movement
+        0, // Keep the farmer upright
+        0 // Do not tilt the farmer
       );
     }
   });
@@ -308,3 +363,5 @@ export function createCharacterController(sceneData: SceneData) {
     }
   });
 }
+
+
