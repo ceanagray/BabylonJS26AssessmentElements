@@ -72,16 +72,16 @@ function createSky(scene: Scene) {
 
 function createFollowCamera(scene: Scene) {
   const camera = new FollowCamera(
-    "camera1",
-    new Vector3(0, 5, -12),
+    "followCamera",
+    new Vector3(0, 4, -10),
     scene
   );
 
-  camera.radius = 12;
-  camera.heightOffset = 5;
+  camera.radius = 10;
+  camera.heightOffset = 4;
   camera.rotationOffset = 180;
   camera.cameraAcceleration = 0.05;
-  camera.maxCameraSpeed = 20;
+  camera.maxCameraSpeed = 10;
 
   camera.attachControl(true);
 
@@ -111,8 +111,8 @@ function addAssets(sceneData: SceneData) {
 
     sceneData.farmer = farmerPivot;
 
-    if (sceneData.camera) {
-      (sceneData.camera as FollowCamera).lockedTarget = farmerPivot;
+    if (sceneData.camera instanceof FollowCamera) {
+      sceneData.camera.lockedTarget = root;
     }
 
     sceneData.farmerIdleAnimation =
@@ -130,11 +130,15 @@ function addAssets(sceneData: SceneData) {
 
   // Load common trees
   const tree1 = assetsManager.addMeshTask(
-    "tree1 task", "", assetPath, "CommonTree_1.gltf"
+    "tree1 task",
+    "",
+    assetPath,
+    "CommonTree_1.gltf"
   );
 
   tree1.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
+
     const treePositions = [
       [-48, -45], [-40, -47], [-32, -44], [-25, -48],
       [-15, -46], [0, -48], [12, -47], [25, -46],
@@ -148,7 +152,9 @@ function addAssets(sceneData: SceneData) {
     ];
 
     treePositions.forEach((position, index) => {
-      const tree = index === 0 ? root : root.clone("tree1_clone_" + index, null);
+      const tree = index === 0
+        ? root
+        : root.clone("tree1_clone_" + index, null);
 
       if (tree) {
         tree.position = new Vector3(position[0], 0, position[1]);
@@ -160,11 +166,15 @@ function addAssets(sceneData: SceneData) {
 
   // Load pine trees
   const pine1 = assetsManager.addMeshTask(
-    "pine1 task", "", assetPath, "Pine_1.gltf"
+    "pine1 task",
+    "",
+    assetPath,
+    "Pine_1.gltf"
   );
 
   pine1.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
+
     const pinePositions = [
       [-44, -38], [-36, -42], [-28, -38], [-18, -40],
       [-8, -43], [8, -42], [20, -40], [32, -42],
@@ -174,7 +184,9 @@ function addAssets(sceneData: SceneData) {
     ];
 
     pinePositions.forEach((position, index) => {
-      const tree = index === 0 ? root : root.clone("pine_clone_" + index, null);
+      const tree = index === 0
+        ? root
+        : root.clone("pine_clone_" + index, null);
 
       if (tree) {
         tree.position = new Vector3(position[0], 0, position[1]);
@@ -186,11 +198,15 @@ function addAssets(sceneData: SceneData) {
 
   // Load twisted trees
   const twistedTree = assetsManager.addMeshTask(
-    "twistedTree task", "", assetPath, "TwistedTree_1.gltf"
+    "twistedTree task",
+    "",
+    assetPath,
+    "TwistedTree_1.gltf"
   );
 
   twistedTree.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
+
     const twistedPositions = [
       [-48, -35], [-38, -48], [-25, -45], [-12, -48],
       [15, -47], [30, -48], [45, -42], [-48, 22],
@@ -198,7 +214,9 @@ function addAssets(sceneData: SceneData) {
     ];
 
     twistedPositions.forEach((position, index) => {
-      const tree = index === 0 ? root : root.clone("twisted_clone_" + index, null);
+      const tree = index === 0
+        ? root
+        : root.clone("twisted_clone_" + index, null);
 
       if (tree) {
         tree.position = new Vector3(position[0], 0, position[1]);
@@ -210,11 +228,15 @@ function addAssets(sceneData: SceneData) {
 
   // Load flower groups
   const flowers1 = assetsManager.addMeshTask(
-    "flowers1 task", "", assetPath, "Flower_3_Group.gltf"
+    "flowers1 task",
+    "",
+    assetPath,
+    "Flower_3_Group.gltf"
   );
 
   flowers1.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
+
     const flowerPositions = [
       [-20, -15], [-12, -18], [-5, -15], [-28, -5],
       [-18, 18], [-8, 25], [-30, 20], [-22, 30],
@@ -225,7 +247,9 @@ function addAssets(sceneData: SceneData) {
     ];
 
     flowerPositions.forEach((position, index) => {
-      const flower = index === 0 ? root : root.clone("flower3_clone_" + index, null);
+      const flower = index === 0
+        ? root
+        : root.clone("flower3_clone_" + index, null);
 
       if (flower) {
         flower.position = new Vector3(position[0], 0, position[1]);
@@ -237,11 +261,15 @@ function addAssets(sceneData: SceneData) {
 
   // Load second flower variation
   const flowers2 = assetsManager.addMeshTask(
-    "flowers2 task", "", assetPath, "Flower_4_Group.gltf"
+    "flowers2 task",
+    "",
+    assetPath,
+    "Flower_4_Group.gltf"
   );
 
   flowers2.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
+
     const flowerPositions = [
       [-32, -12], [-22, -25], [-8, -30], [-35, 15],
       [-30, 30], [-15, 32], [5, 30], [-5, 38],
@@ -251,7 +279,9 @@ function addAssets(sceneData: SceneData) {
     ];
 
     flowerPositions.forEach((position, index) => {
-      const flower = index === 0 ? root : root.clone("flower4_clone_" + index, null);
+      const flower = index === 0
+        ? root
+        : root.clone("flower4_clone_" + index, null);
 
       if (flower) {
         flower.position = new Vector3(position[0], 0, position[1]);
@@ -263,18 +293,24 @@ function addAssets(sceneData: SceneData) {
 
   // Load individual petals
   const petals = assetsManager.addMeshTask(
-    "petals task", "", assetPath, "Petal_1.gltf"
+    "petals task",
+    "",
+    assetPath,
+    "Petal_1.gltf"
   );
 
   petals.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
+
     const petalPositions = [
       [-25, -8], [-15, -5], [5, -12], [-28, 15],
       [-5, 22], [10, 28], [-35, 25], [-18, 35], [0, 40],
     ];
 
     petalPositions.forEach((position, index) => {
-      const flower = index === 0 ? root : root.clone("petal_clone_" + index, null);
+      const flower = index === 0
+        ? root
+        : root.clone("petal_clone_" + index, null);
 
       if (flower) {
         flower.position = new Vector3(position[0], 0, position[1]);
@@ -286,11 +322,15 @@ function addAssets(sceneData: SceneData) {
 
   // Load ferns
   const fern = assetsManager.addMeshTask(
-    "fern task", "", assetPath, "Fern_1.gltf"
+    "fern task",
+    "",
+    assetPath,
+    "Fern_1.gltf"
   );
 
   fern.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
+
     const fernPositions = [
       [-35, -30], [-20, -35], [5, -38], [30, -35],
       [-38, 10], [-30, 30], [-5, 38], [20, 38],
@@ -298,7 +338,9 @@ function addAssets(sceneData: SceneData) {
     ];
 
     fernPositions.forEach((position, index) => {
-      const plant = index === 0 ? root : root.clone("fern_clone_" + index, null);
+      const plant = index === 0
+        ? root
+        : root.clone("fern_clone_" + index, null);
 
       if (plant) {
         plant.position = new Vector3(position[0], 0, position[1]);
@@ -310,11 +352,15 @@ function addAssets(sceneData: SceneData) {
 
   // Load rocks
   const rock = assetsManager.addMeshTask(
-    "rock task", "", assetPath, "Rock_Medium_1.gltf"
+    "rock task",
+    "",
+    assetPath,
+    "Rock_Medium_1.gltf"
   );
 
   rock.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
+
     const rockPositions = [
       [-15, -22], [-12, -20], [-8, -22], [-30, 5],
       [-27, 8], [-25, 12], [-22, 15], [-35, -15],
@@ -322,7 +368,9 @@ function addAssets(sceneData: SceneData) {
     ];
 
     rockPositions.forEach((position, index) => {
-      const stone = index === 0 ? root : root.clone("rock_clone_" + index, null);
+      const stone = index === 0
+        ? root
+        : root.clone("rock_clone_" + index, null);
 
       if (stone) {
         stone.position = new Vector3(position[0], 0, position[1]);
@@ -334,11 +382,15 @@ function addAssets(sceneData: SceneData) {
 
   // Load pebbles
   const pebble = assetsManager.addMeshTask(
-    "pebble task", "", assetPath, "Pebble_Round_1.gltf"
+    "pebble task",
+    "",
+    assetPath,
+    "Pebble_Round_1.gltf"
   );
 
   pebble.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
+
     const pebblePositions = [
       [-18, -20], [-16, -18], [-13, -20], [-30, 7],
       [-27, 10], [-24, 12], [-35, -17], [-32, -14],
@@ -346,7 +398,9 @@ function addAssets(sceneData: SceneData) {
     ];
 
     pebblePositions.forEach((position, index) => {
-      const stone = index === 0 ? root : root.clone("pebble_clone_" + index, null);
+      const stone = index === 0
+        ? root
+        : root.clone("pebble_clone_" + index, null);
 
       if (stone) {
         stone.position = new Vector3(position[0], 0, position[1]);
@@ -358,18 +412,24 @@ function addAssets(sceneData: SceneData) {
 
   // Load mushrooms
   const mushroom = assetsManager.addMeshTask(
-    "mushroom task", "", assetPath, "Mushroom_Common.gltf"
+    "mushroom task",
+    "",
+    assetPath,
+    "Mushroom_Common.gltf"
   );
 
   mushroom.onSuccess = function (task) {
     const root = task.loadedMeshes[0]!;
+
     const mushroomPositions = [
       [-32, -28], [-28, -25], [-38, -30], [-35, 28],
       [-30, 32], [-40, 25], [-25, 38], [-20, 35],
     ];
 
     mushroomPositions.forEach((position, index) => {
-      const plant = index === 0 ? root : root.clone("mushroom_clone_" + index, null);
+      const plant = index === 0
+        ? root
+        : root.clone("mushroom_clone_" + index, null);
 
       if (plant) {
         plant.position = new Vector3(position[0], 0, position[1]);
@@ -393,4 +453,5 @@ export default function createStartScene(engine: Engine) {
 
   return sceneData;
 }
+
 

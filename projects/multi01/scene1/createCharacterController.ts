@@ -167,10 +167,10 @@ export function createCharacterController(sceneData: SceneData) {
 
     if (dt <= 0) return;
 
-    const down = new Vector3(0, -1, 0);
-    const support = characterController.checkSupport(dt, down);
+    let down = new Vector3(0, -1, 0);
+    let support = characterController.checkSupport(dt, down);
 
-    const desiredLinearVelocity = getDesiredVelocity(
+    let desiredLinearVelocity = getDesiredVelocity(
       dt,
       support,
       characterController.getVelocity()
@@ -256,4 +256,5 @@ export function createCharacterController(sceneData: SceneData) {
     }
   });
 }
+
 
