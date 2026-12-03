@@ -3,6 +3,8 @@ import {
   Mesh,
   HemisphericLight,
   Camera,
+  AnimationGroup,
+  TransformNode,
 } from "@babylonjs/core";
 
 import {
@@ -20,6 +22,9 @@ export interface SceneData {
       torus?:    Mesh;
       tube?:     Mesh; 
       camera?:   Camera;
+      farmer?: TransformNode;
+      farmerIdleAnimation?: AnimationGroup;
+      farmerWalkAnimation?: AnimationGroup;
 }
 
 export interface GuiData {
