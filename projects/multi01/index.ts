@@ -1,5 +1,11 @@
 
-import { Engine } from "@babylonjs/core";
+import {
+  Engine,
+  HavokPlugin,
+} from "@babylonjs/core";
+
+import { getHavok } from "./havok";
+
 import createScene1 from "./scene1/createStartScene";
 import createScene2 from "./scene2/createStartScene";
 import { createCharacterController } from "./scene1/createCharacterController";
@@ -27,12 +33,22 @@ let eng = new Engine(canvas, true, {}, true);
 let gui = createGui(eng);
 
 (async function main() {
-  scenes[0] = createScene1(eng);
+  // Load Havok physics
+  const havokInstance = await getHavok();
+
+  // Create the Havok plugin
+  const havokPlugin = new HavokPlugin(true, havokInstance);
+
+  // Create Scene 1 with Havok
+  scenes[0] = createScene1(eng, havokPlugin);
+
+  // Create Scene 2
   scenes[1] = createScene2(eng);
 
-  // Start the character controller for Scene 1
+  // Start the character controller
   createCharacterController(scenes[0]);
 
+  // Start Scene 1
   setSceneIndex(0);
 })();
 
@@ -48,4 +64,3 @@ export default function setSceneIndex(i: number) {
     gui.scene.render();
   });
 }
-   
