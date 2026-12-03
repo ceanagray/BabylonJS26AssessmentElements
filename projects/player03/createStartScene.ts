@@ -42,7 +42,7 @@ function createGround(scene: Scene) {
   let groundMaterial = new StandardMaterial("groundMaterial", scene);
 
   let grassTexture = new Texture(
-    "./assets/textures/grass.jpg",
+    "./assets/nature/textures/grass.jpg",
     scene
   );
 
@@ -82,7 +82,7 @@ function createBox1(scene: Scene) {
 
   var texture = new StandardMaterial("reflective", scene);
   texture.ambientTexture = new Texture(
-    "./assets/textures/wood.jpg",
+    "./assets/nature/textures/wood.jpg",
     scene
   );
   texture.diffuseColor = new Color3(1, 1, 1);
@@ -100,7 +100,7 @@ function createBox2(scene: Scene) {
 
   var texture = new StandardMaterial("reflective", scene);
   texture.ambientTexture = new Texture(
-    "./assets/textures/wood.jpg",
+    "./assets/nature/textures/wood.jpg",
     scene
   );
   texture.diffuseColor = new Color3(1, 1, 1);
@@ -114,7 +114,7 @@ function createBox3(scene: Scene) {
   box.position = new Vector3(3, 2, 3);
 
   var texture = new StandardMaterial("reflective3", scene);
-  texture.ambientTexture = new Texture("./assets/textures/wood.jpg", scene);
+  texture.ambientTexture = new Texture("./assets/nature/textures/wood.jpg", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   box.material = texture;
 
@@ -127,7 +127,7 @@ function createBox4(scene: Scene) {
   box.position = new Vector3(-4, 2, -3);
 
   var texture = new StandardMaterial("reflective4", scene);
-  texture.ambientTexture = new Texture("./assets/textures/wood.jpg", scene);
+  texture.ambientTexture = new Texture("./assets/nature/textures/wood.jpg", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   box.material = texture;
 
@@ -140,7 +140,7 @@ function createBox5(scene: Scene) {
   box.position = new Vector3(5, 2, -4);
 
   var texture = new StandardMaterial("reflective5", scene);
-  texture.ambientTexture = new Texture("./assets/textures/wood.jpg", scene);
+  texture.ambientTexture = new Texture("./assets/nature/textures/wood.jpg", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   box.material = texture;
 
@@ -153,7 +153,7 @@ function createBox6(scene: Scene) {
   box.position = new Vector3(-5, 4, 4);
 
   var texture = new StandardMaterial("reflective6", scene);
-  texture.ambientTexture = new Texture("./assets/textures/wood.jpg", scene);
+  texture.ambientTexture = new Texture("./assets/nature/textures/wood.jpg", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   box.material = texture;
 

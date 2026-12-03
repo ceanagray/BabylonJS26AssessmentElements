@@ -1,7 +1,8 @@
 import { Engine } from "@babylonjs/core";
-import { createStartScene } from './createStartScene';
-// import { ShowInspector } from "@babylonjs/inspector";
-
+import createStartScene from "./createStartScene";
+import {createCharacterController} from "./createCharacterController";
+import createRunScene from "./createRunScene";
+//import { ShowInspector } from "@babylonjs/inspector";
 import './main.css';
 
 const CanvasName = "renderCanvas";
@@ -19,9 +20,16 @@ document.body.style.minHeight = "100vh";       // Use full viewport height
 document.body.style.margin = "0"; 
 document.body.appendChild(canvas);
 
-let eng = new Engine(canvas, true, {}, true);
-let startScene = createStartScene(eng);
-eng.runRenderLoop(() => {
-    startScene.render();
-});     
-// ShowInspector(startScene);
+let eng = new Engine(canvas, true);
+
+async function main() {
+  const startScene = await createStartScene(eng);
+  createCharacterController(startScene);
+  createRunScene(startScene);
+
+  eng.runRenderLoop(() => {
+    startScene.scene.render();
+  });
+}
+
+void main();

@@ -5,6 +5,7 @@
     "": {
       "dependencies": {
         "@babylonjs/core": "^9.38.0",
+        "@babylonjs/gui": "^9.38.1",
         "@babylonjs/havok": "^1.3.14",
         "@babylonjs/inspector": "^9.38.0",
         "@babylonjs/loaders": "^9.38.0",
@@ -22,7 +23,7 @@
 
     "@babylonjs/core": ["@babylonjs/core@9.38.0", "", {}, "sha512-P1ezKHwPmalJ/ywh3ePzIBr1t8e8pWypZ+dakrlsUmzmoU9jeXc/yzDfnxr0PQsy1MV9NBcrQh5RuLY3kaUtNg=="],
 
-    "@babylonjs/gui": ["@babylonjs/gui@9.32.0", "", { "peerDependencies": { "@babylonjs/core": "^9.0.0" } }, "sha512-VstJSVYIWp2DkyuoK72JIDUjfkurP6u9O+YHuE3yYHbRVbNdH8CQo9h6Rb9IU2zoFbnjvOA5Y9tIuHrvdexW+Q=="],
+    "@babylonjs/gui": ["@babylonjs/gui@9.38.1", "", { "peerDependencies": { "@babylonjs/core": "^9.0.0" } }, "sha512-FqNDO+FCYDPKm+Y3mrFXkNc2DsE9M+Xh6pQmH7UTC8xD15Uqr00t6h7uq8xI3pj3pnIXiw6qyPd+DhWi+OZs+Q=="],
 
     "@babylonjs/gui-editor": ["@babylonjs/gui-editor@9.32.0", "", { "peerDependencies": { "@babylonjs/core": "^9.0.0", "@babylonjs/gui": "^9.0.0", "@types/react": ">=16.7.3", "@types/react-dom": ">=16.0.9" } }, "sha512-wR+iV3N+KF1ZtH8HrDuzkfy3MggwvCbfUAn2O4oylhuaM4ay6slXSGFNKvvh5CED4Qlu/3+6EfNUNjxqN9Z+7w=="],
 
