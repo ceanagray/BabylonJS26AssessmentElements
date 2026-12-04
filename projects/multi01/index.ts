@@ -14,12 +14,13 @@ import "./main.css";
 
 const CanvasName = "renderCanvas";
 
-let canvas = document.createElement("canvas");
+const canvas = document.createElement("canvas");
 canvas.id = CanvasName;
 canvas.width = 800;
 canvas.height = 400;
 
 canvas.classList.add("background-canvas");
+
 document.body.style.display = "flex";
 document.body.style.justifyContent = "center";
 document.body.style.alignItems = "center";
@@ -27,40 +28,46 @@ document.body.style.minHeight = "100vh";
 document.body.style.margin = "0";
 document.body.appendChild(canvas);
 
-let scenes: any[] = [];
+const eng = new Engine(canvas, true, {}, true);
 
-let eng = new Engine(canvas, true, {}, true);
-let gui = createGui(eng);
+const scenes: any[] = [];
 
-(async function main() {
-  // Load Havok physics
-  const havokInstance = await getHavok();
+function setSceneIndex(index: number) {
+  const selectedScene = scenes[index];
 
-  // Create the Havok plugin
-  const havokPlugin = new HavokPlugin(true, havokInstance);
+  if (!selectedScene) {
+    console.error("Scene not found:", index);
+    return;
+  }
 
-  // Create Scene 1 with Havok
-  scenes[0] = createScene1(eng, havokPlugin);
-
-  // Create Scene 2
-  scenes[1] = createScene2(eng);
-
-  // Start the character controller
-  createCharacterController(scenes[0]);
-
-  // Start Scene 1
-  setSceneIndex(0);
-})();
-
-export default function setSceneIndex(i: number) {
-  console.log("Switching to scene index:", i, scenes[i]);
+  console.log("Switching to scene:", index + 1);
 
   eng.stopRenderLoop();
 
   eng.runRenderLoop(() => {
-    scenes[i].scene.render();
-
-    gui.scene.autoClear = false;
-    gui.scene.render();
+    selectedScene.scene.render();
   });
 }
+
+async function main() {
+  try {
+    const havokInstance = await getHavok();
+
+    const havokPlugin1 = new HavokPlugin(true, havokInstance);
+    const havokPlugin2 = new HavokPlugin(true, havokInstance);
+
+    scenes[0] = await createScene1(eng, havokPlugin1);
+    scenes[1] = await createScene2(eng, havokPlugin2);
+
+    createGui(canvas, setSceneIndex);
+    
+    createCharacterController(scenes[0]);
+    createCharacterController(scenes[1]);
+
+    setSceneIndex(0);
+  } catch (error) {
+    console.error("Error loading scenes:", error);
+  }
+}
+
+main();

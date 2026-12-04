@@ -1,82 +1,48 @@
-import {
-  Scene,
-  ArcRotateCamera,
-  Vector3,
-  Engine,
-} from "@babylonjs/core";
-import * as GUI from "@babylonjs/gui";
 
-import { type GuiData } from "../interfaces";
-import setSceneIndex from "./../index";
-
-function createSceneButton(
-  scene: Scene,
-  name: string,
-  note: string,
-  index: number,
-  x: string,
-  y: string,
-  advtex: GUI.AdvancedDynamicTexture,
+export default function createStartGui(
+  canvas: HTMLCanvasElement,
+  changeScene: (index: number) => void,
 ) {
-  let button = GUI.Button.CreateSimpleButton(name, note);
-  button.left = x;
-  button.top = y;
-  button.width = "80px";
-  button.height = "30px";
-  button.color = "white";
-  button.cornerRadius = 20;
-  button.background = "purple";
+  const container = document.createElement("div");
 
-  button.onPointerUpObservable.add(function () {
-    console.log("Button {index} has been clicked");
-    setSceneIndex(index - 1);
-  });
-  advtex.addControl(button);
-  return button;
-}
+  container.style.position = "absolute";
+  container.style.bottom = "12px";
+  container.style.left = "50%";
+  container.style.transform = "translateX(-50%)";
+  container.style.display = "flex";
+  container.style.gap = "12px";
+  container.style.zIndex = "1000";
 
-function createArcRotateCamera(scene: Scene) {
-  let camAlpha = -Math.PI / 2,
-    camBeta = Math.PI / 2.5,
-    camDist = 10,
-    camTarget = new Vector3(0, 0, 0);
-  let camera = new ArcRotateCamera(
-    "camera1",
-    camAlpha,
-    camBeta,
-    camDist,
-    camTarget,
-    scene,
-  );
-  camera.attachControl(false);
-  return camera;
-}
+  function createButton(
+    text: string,
+    index: number,
+    background: string,
+  ) {
+    const button = document.createElement("button");
 
-export default function createStartGui(engine: Engine) {
-  let guiData: GuiData = { scene: new Scene(engine) };
-  guiData.advancedTexture = GUI.AdvancedDynamicTexture.CreateFullscreenUI(
-    "myUI",
-    true,
-  );
-  guiData.button1 = createSceneButton(
-    guiData.scene,
-    "but1",
-    "1",
-    1,
-    "-150px",
-    "120px",
-    guiData.advancedTexture,
-  );
-  guiData.button2 = createSceneButton(
-    guiData.scene,
-    "but2",
-    "2",
-    2,
-    "-50px",
-    "120px",
-    guiData.advancedTexture,
-  );
-  guiData.camera = createArcRotateCamera(guiData.scene);
+    button.textContent = text;
+    button.style.width = "110px";
+    button.style.height = "42px";
+    button.style.borderRadius = "12px";
+    button.style.border = "2px solid #333333";
+    button.style.background = background;
+    button.style.color = "#333333";
+    button.style.fontSize = "16px";
+    button.style.fontWeight = "bold";
+    button.style.cursor = "pointer";
 
-  return guiData;
+    button.addEventListener("click", () => {
+      console.log("Button clicked:", text);
+      changeScene(index);
+    });
+
+    container.appendChild(button);
+  }
+
+  createButton("SCENE 1", 0, "#65C98A");
+  createButton("SCENE 2", 1, "#FFFFFF");
+
+  canvas.parentElement?.appendChild(container);
+
+  return container;
 }
