@@ -22,29 +22,25 @@ export function createCharacterController(sceneData: SceneData) {
   let crystalsCollected = 0;
   const totalCrystals = 6;
 
-  // Character state machine
   let characterState = "ON_GROUND";
 
-  const inAirSpeed = 8;
-  const onGroundSpeed = 10;
-  const jumpHeight = 1.5;
+  const inAirSpeed = 10;
+  const onGroundSpeed = 15;
+  const jumpHeight = 3;
   const characterGravity = new Vector3(0, -18, 0);
 
-  // Speed settings
-  let playerSpeed = onGroundSpeed;
-  const minSpeed = 2;
-  const maxSpeed = 20;
-  const speedStep = 1;
+  const playerSpeed = onGroundSpeed;
 
-  // Input tracking
   let keyInput = new Vector3(0, 0, 0);
+  let turnInput = 0;
+  let characterYaw = 0;
   let wantJump = false;
 
-  // Character orientation
-  let characterOrientation = Quaternion.Identity();
-  let forwardLocalSpace = new Vector3(0, 0, 1);
+  const turnSpeed = 2.5;
 
-  // Create visual capsule mesh
+  let characterOrientation = Quaternion.Identity();
+  const forwardLocalSpace = new Vector3(0, 0, 1);
+
   const h = 1.8;
   const r = 0.6;
 
@@ -55,6 +51,7 @@ export function createCharacterController(sceneData: SceneData) {
   );
 
   displayCapsule.position = new Vector3(0, h / 2, 0);
+  displayCapsule.rotationQuaternion = Quaternion.Identity();
 
   const capsuleMat = new StandardMaterial("capsuleMat", scene);
   capsuleMat.diffuseColor = new Color3(0.8, 0.2, 0.2);
@@ -63,19 +60,31 @@ export function createCharacterController(sceneData: SceneData) {
   displayCapsule.material = capsuleMat;
   displayCapsule.isVisible = false;
 
-  // Create physics character controller
   const characterController = new PhysicsCharacterController(
     displayCapsule.position.clone(),
     { capsuleHeight: h, capsuleRadius: r },
     scene
   );
 
-  // Keep camera attached to the invisible character capsule
   if (sceneData.camera instanceof FollowCamera) {
-    sceneData.camera.lockedTarget = displayCapsule;
+    const camera = sceneData.camera;
+
+    camera.lockedTarget = displayCapsule;
+
+    camera.radius = 11;
+    camera.heightOffset = 6;
+    camera.rotationOffset = 180;
+
+    camera.cameraAcceleration = 0.025;
+    camera.maxCameraSpeed = 5;
+
+    camera.lowerRadiusLimit = 11;
+    camera.upperRadiusLimit = 11;
+
+    camera.inputs.clear();
+    camera.detachControl();
   }
 
-  // Compute desired velocity based on input and state
   const getDesiredVelocity = function (
     deltaTime: number,
     supportInfo: {
@@ -104,12 +113,14 @@ export function createCharacterController(sceneData: SceneData) {
     }
 
     const upWorld = characterGravity.normalizeToNew().scaleInPlace(-1);
+
     const forwardWorld =
       forwardLocalSpace.applyRotationQuaternion(characterOrientation);
 
     if (characterState === "IN_AIR") {
       const desiredVelocity = keyInput
-        .scale(inAirSpeed * (playerSpeed / onGroundSpeed))
+        .clone()
+        .scaleInPlace(inAirSpeed * (playerSpeed / onGroundSpeed))
         .applyRotationQuaternion(characterOrientation);
 
       const outputVelocity = characterController.calculateMovement(
@@ -129,7 +140,8 @@ export function createCharacterController(sceneData: SceneData) {
       return outputVelocity;
     } else if (characterState === "ON_GROUND") {
       const desiredVelocity = keyInput
-        .scale(playerSpeed)
+        .clone()
+        .scaleInPlace(playerSpeed)
         .applyRotationQuaternion(characterOrientation);
 
       let outputVelocity = characterController.calculateMovement(
@@ -171,7 +183,6 @@ export function createCharacterController(sceneData: SceneData) {
     return Vector3.Zero();
   };
 
-  // Sync visual mesh with physics controller every frame
   scene.onBeforeRenderObservable.add(() => {
     const position = characterController.getPosition();
 
@@ -184,28 +195,9 @@ export function createCharacterController(sceneData: SceneData) {
 
     farmer.position.set(position.x, position.y - h / 2, position.z);
 
-    // Collect crystals
-    const crystals = collectibleData.crystalCollectibles || [];
+    farmer.rotationQuaternion = characterOrientation.clone();
+    displayCapsule.rotationQuaternion = characterOrientation.clone();
 
-    crystals.forEach((crystal: any) => {
-      if (!crystal.isEnabled()) return;
-
-      const distance = Vector3.Distance(position, crystal.position);
-
-      if (distance < 2.2) {
-        crystal.setEnabled(false);
-        crystalsCollected++;
-
-        const countText = collectibleData.crystalCountText;
-
-        if (countText) {
-          countText.text =
-            `◇  CRYSTALS  ${crystalsCollected} / ${totalCrystals}`;
-        }
-      }
-    });
-
-    // Farmer animations
     const isMoving =
       velocity.x * velocity.x + velocity.z * velocity.z > 0.01;
 
@@ -218,22 +210,21 @@ export function createCharacterController(sceneData: SceneData) {
       sceneData.farmerWalkAnimation?.stop();
       animation.start(true);
     }
-
-    if (isMoving) {
-      farmer.rotationQuaternion = Quaternion.RotationYawPitchRoll(
-        Math.atan2(velocity.x, velocity.z),
-        0,
-        0
-      );
-    }
   });
 
-  // Update physics each frame
   scene.onAfterPhysicsObservable?.add(() => {
     if (scene.deltaTime === undefined) return;
 
     const dt = scene.deltaTime / 1000;
     if (dt === 0) return;
+
+    characterYaw += turnInput * turnSpeed * dt;
+
+    characterOrientation = Quaternion.RotationYawPitchRoll(
+      characterYaw,
+      0,
+      0
+    );
 
     const down = new Vector3(0, -1, 0);
     const support = characterController.checkSupport(dt, down);
@@ -248,20 +239,19 @@ export function createCharacterController(sceneData: SceneData) {
     characterController.integrate(dt, support, characterGravity);
   });
 
-  // Keyboard input handler
   scene.onKeyboardObservable.add((kbInfo) => {
-    const key = kbInfo.event.key;
+    const key = kbInfo.event.key.toLowerCase();
 
     switch (kbInfo.type) {
       case KeyboardEventTypes.KEYDOWN:
-        if (key === "w" || key === "ArrowUp") {
+        if (key === "w" || key === "arrowup") {
           keyInput.z = 1;
-        } else if (key === "s" || key === "ArrowDown") {
+        } else if (key === "s" || key === "arrowdown") {
           keyInput.z = -1;
-        } else if (key === "a" || key === "ArrowLeft") {
-          keyInput.x = -1;
-        } else if (key === "d" || key === "ArrowRight") {
-          keyInput.x = 1;
+        } else if (key === "a" || key === "arrowleft") {
+          turnInput = -1;
+        } else if (key === "d" || key === "arrowright") {
+          turnInput = 1;
         } else if (key === " ") {
           wantJump = true;
         }
@@ -271,8 +261,8 @@ export function createCharacterController(sceneData: SceneData) {
         if (
           key === "w" ||
           key === "s" ||
-          key === "ArrowUp" ||
-          key === "ArrowDown"
+          key === "arrowup" ||
+          key === "arrowdown"
         ) {
           keyInput.z = 0;
         }
@@ -280,10 +270,10 @@ export function createCharacterController(sceneData: SceneData) {
         if (
           key === "a" ||
           key === "d" ||
-          key === "ArrowLeft" ||
-          key === "ArrowRight"
+          key === "arrowleft" ||
+          key === "arrowright"
         ) {
-          keyInput.x = 0;
+          turnInput = 0;
         }
 
         if (key === " ") {
@@ -293,5 +283,3 @@ export function createCharacterController(sceneData: SceneData) {
     }
   });
 }
-
-
