@@ -40,7 +40,7 @@ type PlatformData = {
   width: number;
   depth: number;
   tree?: [number, number][];
-  flowers?: [number, number][];
+  rocks?: [number, number][];
   crates?: [number, number][];
   coins?: [number, number, number][];
 };
@@ -51,7 +51,7 @@ const platforms: PlatformData[] = [ // Stores the position and scenery details f
     width: 13,
     depth: 11,
     tree: [[-2, -1], [2, 2]],
-    flowers: [[0, -3], [3, 0], [-3, 2]],
+    rocks: [[0, -3], [3, 0], [-3, 2]],
     coins: [[-2, 2, 2], [2, -2, 2]],
   },
   {
@@ -71,7 +71,7 @@ const platforms: PlatformData[] = [ // Stores the position and scenery details f
     width: 13,
     depth: 10,
     tree: [[-2, 0]],
-    flowers: [[2, 1]],
+    rocks: [[2, 1]],
     coins: [[2, 1, 2]],
   },
   {
@@ -89,7 +89,7 @@ const platforms: PlatformData[] = [ // Stores the position and scenery details f
     width: 12,
     depth: 10,
     tree: [[2, -1]],
-    flowers: [[-2, 1], [1, 2]],
+    rocks: [[-2, 1], [1, 2]],
     crates: [[-2, -2]],
     coins: [[2, 0, 2]],
   },
@@ -97,7 +97,7 @@ const platforms: PlatformData[] = [ // Stores the position and scenery details f
     position: new Vector3(-12.5, 1, 27.5),
     width: 12,
     depth: 9,
-    flowers: [[-2, 1], [2, -1]],
+    rocks: [[-2, 1], [2, -1]],
     crates: [[0, 1]],
     coins: [[-2, -1, 2]],
   },
@@ -106,7 +106,7 @@ const platforms: PlatformData[] = [ // Stores the position and scenery details f
     width: 12,
     depth: 10,
     tree: [[2, 0]],
-    flowers: [[-2, 1]],
+    rocks: [[-2, 1]],
     crates: [[-2, -1]],
     coins: [[2, 1, 2]],
   },
@@ -115,7 +115,7 @@ const platforms: PlatformData[] = [ // Stores the position and scenery details f
     width: 13,
     depth: 11,
     tree: [[-2, -1]],
-    flowers: [[2, 1]],
+    rocks: [[2, 1]],
     crates: [[2, -1]],
   },
 ];
@@ -138,33 +138,33 @@ function cloneAt( // Creates a copy of a model at a new position
   return clone;
 }
 
-function createLight(scene: Scene) { // Sets the sunset lighting and fog
-  const light = new HemisphericLight( // Main light that brightens the scene
+function createLight(scene: Scene) { // Creates cool winter lighting and snowy fog
+  const light = new HemisphericLight( // Soft daylight that brightens the snow
     "light",
     new Vector3(0, 1, 0),
     scene
   );
 
-  light.intensity = 0.8; // Give the scene a warm pink tint
-  light.diffuse = new Color3(1, 0.72, 0.75);
-  light.groundColor = new Color3(0.35, 0.22, 0.3);
-  light.specular = new Color3(1, 0.65, 0.6);
+  light.intensity = 0.9; // Keep the snow bright without washing out the scene
+  light.diffuse = new Color3(0.78, 0.88, 1);
+  light.groundColor = new Color3(0.38, 0.48, 0.62);
+  light.specular = new Color3(0.8, 0.9, 1);
 
-  const sunlight = new DirectionalLight( // Directional light for the sunset effect
+  const sunlight = new DirectionalLight( // Cool winter sunlight
     "sunlight",
     new Vector3(-0.6, -1, 0.4),
     scene
   );
 
-  sunlight.intensity = 1.1;
-  sunlight.diffuse = new Color3(1, 0.62, 0.48);
-  sunlight.specular = new Color3(1, 0.72, 0.65);
+  sunlight.intensity = 0.85;
+  sunlight.diffuse = new Color3(0.82, 0.9, 1);
+  sunlight.specular = new Color3(0.9, 0.95, 1);
 
-  scene.ambientColor = new Color3(0.35, 0.2, 0.3);
+  scene.ambientColor = new Color3(0.42, 0.5, 0.65);
 
-  scene.fogMode = Scene.FOGMODE_EXP;
-  scene.fogColor = new Color3(0.78, 0.52, 0.62);
-  scene.fogDensity = 0.002;
+  scene.fogMode = Scene.FOGMODE_EXP; // Add pale blue fog for a cold winter atmosphere
+  scene.fogColor = new Color3(0.72, 0.82, 0.94);
+  scene.fogDensity = 0.003;
 
   return light;
 }
@@ -199,9 +199,9 @@ function createSky(scene: Scene) { // Creates the skybox around the scene
     scene
   );
 
-  skyboxMaterial.reflectionTexture.coordinatesMode = Texture.SKYBOX_MODE; // Give the sky a pink sunset tint
-  skyboxMaterial.diffuseColor = new Color3(0.85, 0.58, 0.68); // Add a subtle glow to the sky
-  skyboxMaterial.emissiveColor = new Color3(0.12, 0.04, 0.08);
+  skyboxMaterial.reflectionTexture.coordinatesMode = Texture.SKYBOX_MODE; // Use the skybox as the winter sky
+  skyboxMaterial.diffuseColor = new Color3(0.72, 0.82, 0.95); // Add a cool blue tint to the sky
+  skyboxMaterial.emissiveColor = new Color3(0.04, 0.07, 0.12); // Keep the winter sky softly lit
   skyboxMaterial.specularColor = new Color3(0, 0, 0);
   skybox.material = skyboxMaterial;
 
@@ -291,11 +291,11 @@ function createPlatformLoop(scene: Scene, assetsManager: AssetsManager) { // Cre
       scene
     );
 
-    const task = assetsManager.addMeshTask( // Load the visible grass platform model
+    const task = assetsManager.addMeshTask( // Load the visible snow platform model
       `jumpPlatform${index}`,
       "",
       naturePath,
-      "block-grass-large.glb"
+      "block-snow-large.glb"
     );
 
     task.onSuccess = (task) => {
@@ -428,6 +428,60 @@ function createCoins( // Creates the coins and handles collecting them
   });
 }
 
+function createRock(
+  scene: Scene,
+  name: string,
+  position: Vector3,
+  scale: number,
+  rockMaterial: StandardMaterial,
+  snowMaterial: StandardMaterial
+) { // Creates a low-poly rock with a snowy top
+  const rock = MeshBuilder.CreateSphere(
+    `${name}_base`,
+    { diameter: 1, segments: 4 },
+    scene
+  );
+
+  rock.position.copyFrom(position);
+  rock.scaling = new Vector3(
+    scale * 1.1,
+    scale * 0.65,
+    scale
+  );
+  rock.rotation.y = Math.random() * Math.PI;
+  rock.material = rockMaterial;
+  rock.isPickable = false;
+
+  const snowCap = MeshBuilder.CreateSphere(
+    `${name}_snow`,
+    { diameter: 1, segments: 4 },
+    scene
+  );
+
+  snowCap.position = position.clone();
+  snowCap.position.y += scale * 0.32;
+  snowCap.scaling = new Vector3(
+    scale * 0.9,
+    scale * 0.35,
+    scale * 0.85
+  );
+  snowCap.material = snowMaterial;
+  snowCap.isPickable = false;
+}
+
+function createRockMaterials(scene: Scene, prefix: string) { // Creates shared materials for the rocks and snow caps
+  const rockMaterial = new StandardMaterial(`${prefix}RockMaterial`, scene);
+  rockMaterial.diffuseColor = new Color3(0.32, 0.38, 0.46);
+  rockMaterial.specularColor = new Color3(0.18, 0.2, 0.24);
+
+  const snowMaterial = new StandardMaterial(`${prefix}RockSnowMaterial`, scene);
+  snowMaterial.diffuseColor = new Color3(0.92, 0.97, 1);
+  snowMaterial.emissiveColor = new Color3(0.12, 0.15, 0.2);
+  snowMaterial.specularColor = new Color3(0.8, 0.9, 1);
+
+  return { rockMaterial, snowMaterial };
+}
+
 function addMainIslandScenery( // Adds scenery to the main island
   scene: Scene,
   assetsManager: AssetsManager
@@ -436,7 +490,7 @@ function addMainIslandScenery( // Adds scenery to the main island
     "mainTrees",
     "",
     naturePath,
-    "tree.glb"
+    "tree-snow.glb"
   );
 
   tree.onSuccess = function (task) {
@@ -469,57 +523,43 @@ function addMainIslandScenery( // Adds scenery to the main island
     });
   };
 
-  const flowers = assetsManager.addMeshTask( // Load the flower model
-    "mainFlowers",
-    "",
-    naturePath,
-    "flowers.glb"
-  );
+  const { rockMaterial, snowMaterial } = createRockMaterials(scene, "mainIsland"); // Create materials for the snowy rocks
 
-  flowers.onSuccess = function (task) {
-    const root = task.loadedMeshes[0]; // Get the loaded flower model
-    if (!root) return;
+  const rockPositions = [ // Choose where the rocks should be placed around the main island
+    new Vector3(-8, 0.5, -12),
+    new Vector3(-13, 0.5, -7),
+    new Vector3(-15, 0.5, 0),
+    new Vector3(-11, 0.5, 5),
+    new Vector3(-7, 0.5, 10),
+    new Vector3(7, 0.5, 11),
+    new Vector3(12, 0.5, 6),
+    new Vector3(14, 0.5, 0),
+    new Vector3(10, 0.5, -8),
+    new Vector3(5, 0.5, -12),
+    new Vector3(-4, 0.5, -9),
+    new Vector3(1, 0.5, -13),
+    new Vector3(-14, 0.5, 4),
+    new Vector3(-9, 0.5, 13),
+    new Vector3(3, 0.5, 13),
+    new Vector3(13, 0.5, 12),
+    new Vector3(15, 0.5, -5),
+    new Vector3(8, 0.5, -14),
+    new Vector3(-2, 0.5, 7),
+    new Vector3(4, 0.5, -6),
+    new Vector3(-15, 0.5, -10),
+    new Vector3(15, 0.5, 9),
+  ];
 
-    const positions = [ // Choose where the flowers should be placed
-      new Vector3(-8, 0.5, -12),
-      new Vector3(-13, 0.5, -7),
-      new Vector3(-15, 0.5, 0),
-      new Vector3(-11, 0.5, 5),
-      new Vector3(-7, 0.5, 10),
-      new Vector3(7, 0.5, 11),
-      new Vector3(12, 0.5, 6),
-      new Vector3(14, 0.5, 0),
-      new Vector3(10, 0.5, -8),
-      new Vector3(5, 0.5, -12),
-      new Vector3(-4, 0.5, -9),
-      new Vector3(1, 0.5, -13),
-      new Vector3(-14, 0.5, 4),
-      new Vector3(-9, 0.5, 13),
-      new Vector3(3, 0.5, 13),
-      new Vector3(13, 0.5, 12),
-      new Vector3(15, 0.5, -5),
-      new Vector3(8, 0.5, -14),
-      new Vector3(-2, 0.5, 7),
-      new Vector3(4, 0.5, -6),
-      new Vector3(-15, 0.5, -10),
-      new Vector3(15, 0.5, 9),
-    ];
-
-    positions.forEach((position, index) => {
-      if (index === 0) {
-        root.position.copyFrom(position);
-        root.scaling.setAll(1.5);
-      } else {
-        cloneAt(
-          root,
-          `mainFlowers_${index}`,
-          position,
-          1.5,
-          index * 0.65
-        );
-      }
-    });
-  };
+  rockPositions.forEach((position, index) => {
+    createRock(
+      scene,
+      `mainRock_${index}`,
+      position,
+      0.8 + Math.random() * 0.5,
+      rockMaterial,
+      snowMaterial
+    );
+  });
 
   const crate = assetsManager.addMeshTask( // Load the crate model
     "mainCrates",
@@ -581,7 +621,7 @@ function addPlatformScenery( // Adds scenery to the surrounding platforms
     "platformTrees",
     "",
     naturePath,
-    "tree.glb"
+    "tree-snow.glb"
   );
 
   tree.onSuccess = function (task) {
@@ -611,39 +651,29 @@ function addPlatformScenery( // Adds scenery to the surrounding platforms
     });
   };
 
-  const flowers = assetsManager.addMeshTask( // Load the flower model for the platforms
-    "platformFlowers",
-    "",
-    naturePath,
-    "flowers.glb"
-  );
+  const { rockMaterial, snowMaterial } = createRockMaterials(scene, "platform"); // Create shared materials for platform rocks
+  let rockCount = 0; // Keep track of the rocks placed on the platforms
 
-  flowers.onSuccess = function (task) {
-    const root = task.loadedMeshes[0]; // Get the loaded flower model
-    if (!root) return;
+  platforms.forEach((platform) => {
+    platform.rocks?.forEach(([x, z]) => {
+      const position = new Vector3( // Work out each rock's position on its platform
+        platform.position.x + x,
+        platform.position.y + 0.5,
+        platform.position.z + z
+      );
 
-    let count = 0; // Keep track of how many flowers are placed
+      createRock(
+        scene,
+        `platformRock_${rockCount}`,
+        position,
+        0.75 + Math.random() * 0.35,
+        rockMaterial,
+        snowMaterial
+      );
 
-    platforms.forEach((platform) => {
-      platform.flowers?.forEach(([x, z]) => {
-        const position = new Vector3( // Work out the flower's position on its platform
-          platform.position.x + x,
-          platform.position.y + 0.5,
-          platform.position.z + z
-        );
-
-        cloneAt(
-          root,
-          `platformFlower_${count}`,
-          position,
-          1.3,
-          count * 0.8
-        );
-
-        count++;
-      });
+      rockCount++;
     });
-  };
+  });
 
   const crates = assetsManager.addMeshTask( // Load the crate model for the platforms
     "platformCrates",
@@ -730,9 +760,9 @@ function addAssets(sceneData: SceneData) { // Loads the models and characters fo
     sceneData.farmerIdleAnimation?.start(true); // Start the idle animation when the scene loads
   };
 
-  addMainIslandScenery(scene, assetsManager); // Add trees, flowers and other scenery to the island
+  addMainIslandScenery(scene, assetsManager); // Add winter trees, rocks and other scenery to the island
   createPlatformLoop(scene, assetsManager); // Create the surrounding platforms
-  addPlatformScenery(scene, assetsManager); // Add scenery to the surrounding platforms
+  addPlatformScenery(scene, assetsManager); // Add trees, snowy rocks and crates to the surrounding platforms
   createCoins(scene, assetsManager, sceneData); // Create the collectible coins
 
   assetsManager.onTaskErrorObservable.add(function (task) { // Handle any models that fail to load
@@ -746,57 +776,67 @@ function addAssets(sceneData: SceneData) { // Loads the models and characters fo
   assetsManager.load(); // Start loading all the assets
 }
 
-function createFireflies(scene: Scene) { // Creates the floating firefly particles
-  const material = new StandardMaterial("fireflyMaterial", scene); // Give the fireflies a golden glow
-  material.emissiveColor = new Color3(1, 0.85, 0.35); // Set the glowing colour
-  material.diffuseColor = new Color3(1, 0.85, 0.35); // Set the normal particle colour
-  material.disableLighting = true; // Make the glow visible without scene lighting
+function createSnowfall(scene: Scene) { // Creates falling snow across the winter scene
+  const snowMaterial = new StandardMaterial("snowParticleMaterial", scene);
+  snowMaterial.diffuseColor = new Color3(0.9, 0.96, 1);
+  snowMaterial.emissiveColor = new Color3(0.35, 0.42, 0.5);
+  snowMaterial.specularColor = new Color3(1, 1, 1);
+  snowMaterial.disableLighting = true;
 
-  const positions = [ // Choose where the fireflies should float
-    new Vector3(-12, 2.5, -8),
-    new Vector3(-7, 3.5, -4),
-    new Vector3(-3, 2, 8),
-    new Vector3(5, 3, 5),
-    new Vector3(12, 2.5, 1),
-    new Vector3(8, 4, -10),
-    new Vector3(-15, 2, 5),
-    new Vector3(-28, 3, -12),
-    new Vector3(-9, 3, -34),
-    new Vector3(12, 3, -29),
-    new Vector3(-27, 3, 19),
-    new Vector3(10, 3, 29),
-  ];
-
-  const fireflies = positions.map((position, index) => { // Create each firefly particle
-    const firefly = MeshBuilder.CreateSphere( // Create a small sphere for each firefly
-      `firefly${index}`,
-      { diameter: 0.18, segments: 4 },
+  const snowflakes = Array.from({ length: 180 }, (_, index) => { // Create many small snow particles
+    const size = 0.035 + Math.random() * 0.055;
+    const flake = MeshBuilder.CreateSphere(
+      `snowflake_${index}`,
+      { diameter: size, segments: 3 },
       scene
     );
 
-    firefly.material = material;
-    firefly.position.copyFrom(position); // Apply the glowing material
+    flake.material = snowMaterial;
+    flake.position = new Vector3(
+      Math.random() * 80 - 40,
+      Math.random() * 22 + 3,
+      Math.random() * 80 - 40
+    );
+    flake.isPickable = false;
 
-    return { firefly, start: position.clone(), phase: index * 0.8 };
+    return {
+      flake,
+      fallSpeed: 1.5 + Math.random() * 2.5,
+      drift: 0.3 + Math.random() * 0.8,
+      sway: Math.random() * Math.PI * 2,
+    };
   });
 
-  let elapsed = 0;
+  let elapsed = 0; // Tracks time so the snow moves smoothly
 
   scene.onBeforeRenderObservable.add(() => {
-    elapsed += scene.getEngine().getDeltaTime() / 1000; // Track time so the particles move smoothly
+    const deltaTime = scene.getEngine().getDeltaTime() / 1000;
+    elapsed += deltaTime;
 
-    fireflies.forEach(({ firefly, start, phase }) => { // Update the fireflies every frame
-      firefly.position.y = start.y + Math.sin(elapsed * 1.5 + phase) * 0.5;
-      firefly.position.x = start.x + Math.sin(elapsed + phase) * 0.3; // Move each firefly gently up and down
+    snowflakes.forEach(({ flake, fallSpeed, drift, sway }) => { // Move each snowflake down with a gentle sideways drift
+      flake.position.y -= fallSpeed * deltaTime;
+      flake.position.x += (Math.sin(elapsed * 1.2 + sway) * drift + 0.25) * deltaTime;
+      flake.position.z += Math.cos(elapsed * 0.7 + sway) * drift * 0.25 * deltaTime;
+
+      if (flake.position.y < 0) { // Reset snowflakes after they fall below the platforms
+        flake.position.y = 22 + Math.random() * 8;
+        flake.position.x = Math.random() * 80 - 40;
+        flake.position.z = Math.random() * 80 - 40;
+      }
+
+      if (flake.position.x > 42) flake.position.x = -42;
+      if (flake.position.x < -42) flake.position.x = 42;
+      if (flake.position.z > 42) flake.position.z = -42;
+      if (flake.position.z < -42) flake.position.z = 42;
     });
   });
 }
 
-function createBackgroundMusic(scene: Scene) { // Starts the forest music after the player clicks
+function createBackgroundMusic(scene: Scene) { // Starts the background music after the player clicks
   const canvas = scene.getEngine().getRenderingCanvas(); // Get the game canvas for the audio input
 
   if (!canvas) { // Stop if the game canvas is unavailable
-    console.error("Could not start forest music: game canvas was not found.");
+    console.error("Could not start background music: game canvas was not found.");
     return;
   }
 
@@ -812,25 +852,25 @@ function createBackgroundMusic(scene: Scene) { // Starts the forest music after 
       const audioEngine = await CreateAudioEngineAsync(); // Create the audio engine
       await audioEngine.unlockAsync(); // Unlock audio playback in the browser
 
-      const forestMusic = await CreateStreamingSoundAsync( // Load the forest music file
-        "forest",
-        "./assets/audio/forest.mp3",
+      const winterMusic = await CreateStreamingSoundAsync( // Load the winter music file
+        "winter",
+        "./assets/audio/winter.mp3",
         { loop: true },
         audioEngine
       );
 
-      forestMusic.play(); // Start playing the music
+      winterMusic.play(); // Start playing the music
       hasStarted = true; // Remember that the music has started
-      console.log("Forest background music started");
+      console.log("Background music started");
     } catch (error) { // Handle any audio loading errors
-      console.error("Failed to start forest background music:", error);
+      console.error("Failed to start background music:", error);
     } finally { // Reset the starting flag after the attempt
       isStarting = false;
     }
   });
 }
 
-export default function createStartScene( // Creates and returns scene one
+export default function createStartScene( // Creates and returns the winter scene
   engine: Engine,
   havokPlugin: HavokPlugin
 ) {
@@ -841,14 +881,14 @@ export default function createStartScene( // Creates and returns scene one
     havokPlugin
   );
 
-  sceneData.light = createLight(sceneData.scene); // Set up the sunset lighting
+  sceneData.light = createLight(sceneData.scene); // Set up the cold winter lighting
   sceneData.ground = createGround(sceneData.scene); // Create the invisible ground collider
   sceneData.camera = createFollowCamera(sceneData.scene); // Create the follow camera
 
-  createSky(sceneData.scene); // Add the skybox
-  createFireflies(sceneData.scene); // Add the firefly particles
+  createSky(sceneData.scene); // Add the winter skybox
+  createSnowfall(sceneData.scene); // Add falling snow particles
   addAssets(sceneData); // Load the scene models
-  createBackgroundMusic(sceneData.scene); // Start the forest background music
+  createBackgroundMusic(sceneData.scene); // Start the background music
   
 
   return sceneData; // Return the completed scene data
