@@ -33,7 +33,7 @@ import {
 import { type SceneData } from "../interfaces";
 
 const naturePath = "./assets/nature/glTF/"; // Folder containing the nature models
-const generalPath = "./assets/nature/gltf/"; // Folder containing the general models
+const generalPath = "./assets/nature/glTF/"; // Folder containing the general models (coins, crates, etc.)
 
 type PlatformData = {
   position: Vector3;

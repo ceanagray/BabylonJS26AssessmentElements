@@ -33,7 +33,7 @@ import {
 import { type SceneData } from "../interfaces";
 
 const naturePath = "./assets/nature/glTF/"; // Folder containing the nature models
-const generalPath = "./assets/nature/gltf/"; // Folder containing the general models
+const generalPath = "./assets/nature/glTF/"; // Folder containing the general models
 
 type PlatformData = {
   position: Vector3;
@@ -146,9 +146,9 @@ function createLight(scene: Scene) { // Creates cool winter lighting and snowy f
   );
 
   light.intensity = 0.9; // Keep the snow bright without washing out the scene
-  light.diffuse = new Color3(0.78, 0.88, 1);
-  light.groundColor = new Color3(0.38, 0.48, 0.62);
-  light.specular = new Color3(0.8, 0.9, 1);
+  light.diffuse = new Color3(0.78, 0.88, 1); // Set the light color to a cool, slightly blue tint
+  light.groundColor = new Color3(0.38, 0.48, 0.62); // Set the ground color to a muted, slightly blue tint
+  light.specular = new Color3(0.8, 0.9, 1); // Set the specular color to a soft, slightly blue tint for subtle reflections
 
   const sunlight = new DirectionalLight( // Cool winter sunlight
     "sunlight",
@@ -156,15 +156,15 @@ function createLight(scene: Scene) { // Creates cool winter lighting and snowy f
     scene
   );
 
-  sunlight.intensity = 0.85;
-  sunlight.diffuse = new Color3(0.82, 0.9, 1);
-  sunlight.specular = new Color3(0.9, 0.95, 1);
+  sunlight.intensity = 0.85; // set the sunlight intensity to a moderate level for a soft winter effect
+  sunlight.diffuse = new Color3(0.82, 0.9, 1); // set the sunlight color to a cool, slightly blue tint for a wintery feel
+  sunlight.specular = new Color3(0.9, 0.95, 1); // set the specular color to a soft, slightly blue tint for subtle reflections
 
-  scene.ambientColor = new Color3(0.42, 0.5, 0.65);
+  scene.ambientColor = new Color3(0.42, 0.5, 0.65); // set the ambient color to a muted, slightly blue tint for a wintery atmosphere
 
   scene.fogMode = Scene.FOGMODE_EXP; // Add pale blue fog for a cold winter atmosphere
-  scene.fogColor = new Color3(0.72, 0.82, 0.94);
-  scene.fogDensity = 0.003;
+  scene.fogColor = new Color3(0.72, 0.82, 0.94); // set the fog color to a cool, slightly blue tint for a wintery effect
+  scene.fogDensity = 0.003; // set the fog density to a low value for a subtle wintery effect
 
   return light;
 }
@@ -436,34 +436,38 @@ function createRock(
   rockMaterial: StandardMaterial,
   snowMaterial: StandardMaterial
 ) { // Creates a low-poly rock with a snowy top
-  const rock = MeshBuilder.CreateSphere(
+  const rock = MeshBuilder.CreateSphere
+  (
     `${name}_base`,
     { diameter: 1, segments: 4 },
     scene
   );
 
-  rock.position.copyFrom(position);
-  rock.scaling = new Vector3(
-    scale * 1.1,
-    scale * 0.65,
+  rock.position.copyFrom(position); // Place the rock in the scene
+  rock.scaling = new Vector3 // Scale the rock to make it look more like a natural rock
+  (
+    scale * 1.1, // Slightly wider than tall for a natural look
+    scale * 0.65,// Slightly shorter than wide for a natural look
     scale
   );
-  rock.rotation.y = Math.random() * Math.PI;
-  rock.material = rockMaterial;
-  rock.isPickable = false;
+  rock.rotation.y = Math.random() * Math.PI; // Randomly rotate the rock for a more natural appearance
+  rock.material = rockMaterial; // Apply the rock material to the rock
+  rock.isPickable = false; // Prevent the rock from being selected by the player
 
-  const snowCap = MeshBuilder.CreateSphere(
-    `${name}_snow`,
-    { diameter: 1, segments: 4 },
+  const snowCap = MeshBuilder.CreateSphere // Create a low-poly snow cap for the top of the rock
+  (
+    `${name}_snow`, // Name the snow cap
+    { diameter: 1, segments: 4 }, // Use a low number of segments for a low-poly look
     scene
   );
 
-  snowCap.position = position.clone();
-  snowCap.position.y += scale * 0.32;
-  snowCap.scaling = new Vector3(
-    scale * 0.9,
-    scale * 0.35,
-    scale * 0.85
+  snowCap.position = position.clone(); // Place the snow cap at the same position as the rock
+  snowCap.position.y += scale * 0.32; // Raise the snow cap slightly above the rock to create a natural snow-covered appearance
+  snowCap.scaling = new Vector3 //  Scale the snow cap to make it look like a natural snow cover on top of the rock
+  (
+    scale * 0.9, // Slightly smaller than the rock for a natural snow-covered appearance
+    scale * 0.35, // Shorter than the rock for a natural snow-covered appearance
+    scale * 0.85 // Slightly smaller than the rock for a natural snow-covered appearance
   );
   snowCap.material = snowMaterial;
   snowCap.isPickable = false;
@@ -778,32 +782,32 @@ function addAssets(sceneData: SceneData) { // Loads the models and characters fo
 
 function createSnowfall(scene: Scene) { // Creates falling snow across the winter scene
   const snowMaterial = new StandardMaterial("snowParticleMaterial", scene);
-  snowMaterial.diffuseColor = new Color3(0.9, 0.96, 1);
-  snowMaterial.emissiveColor = new Color3(0.35, 0.42, 0.5);
-  snowMaterial.specularColor = new Color3(1, 1, 1);
+  snowMaterial.diffuseColor = new Color3(0.9, 0.96, 1); // Set the snow color to a soft, slightly blue tint for a wintery effect
+  snowMaterial.emissiveColor = new Color3(0.35, 0.42, 0.5); // Set the emissive color to a muted, slightly blue tint for a wintery effect
+  snowMaterial.specularColor = new Color3(1, 1, 1); // Set the specular color to white for a subtle reflective effect on the snow particles
   snowMaterial.disableLighting = true;
 
   const snowflakes = Array.from({ length: 180 }, (_, index) => { // Create many small snow particles
-    const size = 0.035 + Math.random() * 0.055;
-    const flake = MeshBuilder.CreateSphere(
+    const size = 0.035 + Math.random() * 0.055; // Randomly vary the size of the snowflakes for a more natural appearance
+    const flake = MeshBuilder.CreateSphere( // Create a low-poly sphere for each snowflake
       `snowflake_${index}`,
-      { diameter: size, segments: 3 },
+      { diameter: size, segments: 3 }, // Use a low number of segments for a low-poly look
       scene
     );
 
-    flake.material = snowMaterial;
+    flake.material = snowMaterial; // Apply the snow material to the snowflake
     flake.position = new Vector3(
-      Math.random() * 80 - 40,
-      Math.random() * 22 + 3,
-      Math.random() * 80 - 40
+      Math.random() * 80 - 40, // Randomly position the snowflake within a wide area for a natural snowfall effect
+      Math.random() * 22 + 3, // Start the snowflakes at varying heights for a more dynamic snowfall effect
+      Math.random() * 80 - 40 // Randomly position the snowflake within a wide area for a natural snowfall effect
     );
     flake.isPickable = false;
 
     return {
       flake,
-      fallSpeed: 1.5 + Math.random() * 2.5,
-      drift: 0.3 + Math.random() * 0.8,
-      sway: Math.random() * Math.PI * 2,
+      fallSpeed: 1.5 + Math.random() * 2.5, // Randomly vary the falling speed of the snowflakes for a more natural appearance
+      drift: 0.3 + Math.random() * 0.8, // Randomly vary the sideways drift of the snowflakes for a more natural appearance
+      sway: Math.random() * Math.PI * 2, // Randomly vary the sway of the snowflakes for a more natural appearance
     };
   });
 
@@ -815,19 +819,19 @@ function createSnowfall(scene: Scene) { // Creates falling snow across the winte
 
     snowflakes.forEach(({ flake, fallSpeed, drift, sway }) => { // Move each snowflake down with a gentle sideways drift
       flake.position.y -= fallSpeed * deltaTime;
-      flake.position.x += (Math.sin(elapsed * 1.2 + sway) * drift + 0.25) * deltaTime;
-      flake.position.z += Math.cos(elapsed * 0.7 + sway) * drift * 0.25 * deltaTime;
+      flake.position.x += (Math.sin(elapsed * 1.2 + sway) * drift + 0.25) * deltaTime; // Add a gentle sideways sway to the snowflake's movement
+      flake.position.z += Math.cos(elapsed * 0.7 + sway) * drift * 0.25 * deltaTime; // Add a gentle forward/backward sway to the snowflake's movement
 
       if (flake.position.y < 0) { // Reset snowflakes after they fall below the platforms
-        flake.position.y = 22 + Math.random() * 8;
-        flake.position.x = Math.random() * 80 - 40;
-        flake.position.z = Math.random() * 80 - 40;
+        flake.position.y = 22 + Math.random() * 8; // Reset the snowflake to a random height above the platforms for a more natural snowfall effect
+        flake.position.x = Math.random() * 80 - 40; // Reset the snowflake to a random horizontal position for a more natural snowfall effect
+        flake.position.z = Math.random() * 80 - 40; //  Reset the snowflake to a random horizontal position for a more natural snowfall effect
       }
 
-      if (flake.position.x > 42) flake.position.x = -42;
-      if (flake.position.x < -42) flake.position.x = 42;
-      if (flake.position.z > 42) flake.position.z = -42;
-      if (flake.position.z < -42) flake.position.z = 42;
+      if (flake.position.x > 42) flake.position.x = -42; // Wrap snowflakes around the scene when they drift too far to the right
+      if (flake.position.x < -42) flake.position.x = 42; // Wrap snowflakes around the scene when they drift too far to the left
+      if (flake.position.z > 42) flake.position.z = -42; // Wrap snowflakes around the scene when they drift too far forward
+      if (flake.position.z < -42) flake.position.z = 42; // Wrap snowflakes around the scene when they drift too far backward
     });
   });
 }
