@@ -1,4 +1,3 @@
-
 import "@babylonjs/loaders/glTF/2.0";
 
 import {
@@ -19,20 +18,25 @@ import {
   PhysicsAggregate,
   PhysicsShapeType,
   SceneLoader,
-  AbstractMesh,
 } from "@babylonjs/core";
 
-import { AdvancedDynamicTexture, TextBlock, Control } from "@babylonjs/gui";
+import {
+  AdvancedDynamicTexture,
+  TextBlock,
+  Control,
+} from "@babylonjs/gui";
 
 import { type SceneData } from "../interfaces";
 
 const totalCrystals = 6;
 
-function createLight(scene: Scene) {
+function createLight(scene: Scene)
+{
   const light = new HemisphericLight("light", new Vector3(0, 1, 0), scene);
   light.intensity = 0.65;
 
-  const sunlight = new DirectionalLight(
+  const sunlight = new DirectionalLight
+  (
     "sunlight",
     new Vector3(-1, -2, 1),
     scene
@@ -42,10 +46,11 @@ function createLight(scene: Scene) {
   return light;
 }
 
-function createGround(scene: Scene) {
+function createGround(scene: Scene)
+{
   const ground = MeshBuilder.CreateGround(
     "ground",
-    { width: 120, height: 120, subdivisions: 4 },
+    { width: 180, height: 280, subdivisions: 4 },
     scene
   );
 
@@ -58,7 +63,6 @@ function createGround(scene: Scene) {
   groundMaterial.diffuseTexture = grassTexture;
   ground.material = groundMaterial;
 
-  // Create ground physics collider
   new PhysicsAggregate(
     ground,
     PhysicsShapeType.BOX,
@@ -136,7 +140,6 @@ function createCollectibleGui(sceneData: SceneData) {
   counter.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
   counter.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
 
-  
   counter.outlineWidth = 1;
   counter.outlineColor = "#9B79FF";
 
@@ -145,17 +148,78 @@ function createCollectibleGui(sceneData: SceneData) {
   (sceneData as any).crystalCountText = counter;
 }
 
+function createPlatforms(scene: Scene) {
+  const grassTexture = new Texture(
+    "./assets/nature/textures/grass.jpg",
+    scene
+  );
+
+  grassTexture.uScale = 2;
+  grassTexture.vScale = 2;
+
+  const grassMaterial = new StandardMaterial("platformMaterial", scene);
+  grassMaterial.diffuseTexture = grassTexture;
+
+  const platformPositions = [
+    new Vector3(12, 0.5, 58),
+    new Vector3(17, 1, 75),
+    new Vector3(22, 1.5, 92),
+    new Vector3(15, 2, 109),
+    new Vector3(22, 2.5, 126),
+    new Vector3(25, 3, 143),
+  ];
+
+  const platformSizes = [
+    new Vector3(12, 1, 10),
+    new Vector3(15, 0.8, 11),
+    new Vector3(15, 0.8, 11),
+    new Vector3(15, 0.8, 11),
+    new Vector3(15, 0.8, 11),
+    new Vector3(18, 1, 14),
+  ];
+
+  platformPositions.forEach((position, index) => {
+    const size = platformSizes[index];
+
+    if (!size) return;
+
+    const platform = MeshBuilder.CreateBox(
+      "platform_" + (index + 1),
+      {
+        width: size.x,
+        height: size.y,
+        depth: size.z,
+      },
+      scene
+    );
+
+    platform.position.copyFrom(position);
+    platform.material = grassMaterial;
+
+    new PhysicsAggregate(
+      platform,
+      PhysicsShapeType.BOX,
+      {
+        mass: 0,
+        friction: 0.8,
+        restitution: 0,
+      },
+      scene
+    );
+  });
+}
+
 function createCrystals(sceneData: SceneData) {
   const scene = sceneData.scene;
   const assetPath = "./assets/nature/glTF/";
 
-  const crystalPositions = [
-    new Vector3(8, 1.5, 8),
-    new Vector3(-12, 1.5, 15),
-    new Vector3(20, 1.5, -10),
-    new Vector3(-25, 1.5, -18),
-    new Vector3(30, 1.5, 25),
-    new Vector3(-35, 1.5, 30),
+const crystalPositions = [
+    new Vector3(12, 1.8, 58),
+    new Vector3(17, 2.2, 75),
+    new Vector3(22, 2.7, 92),
+    new Vector3(15, 3.2, 109),
+    new Vector3(22, 3.7, 126),
+    new Vector3(25, 4.3, 143),
   ];
 
   (sceneData as any).crystalCollectibles = [];
@@ -207,7 +271,6 @@ function addAssets(sceneData: SceneData) {
   const assetsManager = new AssetsManager(scene);
   const assetPath = "./assets/nature/glTF/";
 
-  // Load farmer character
   const farmer = assetsManager.addMeshTask(
     "farmer task",
     "",
@@ -221,12 +284,10 @@ function addAssets(sceneData: SceneData) {
     const farmerPivot = new TransformNode("farmer-pivot", scene);
     root.parent = farmerPivot;
 
-    // Increase farmer size
     farmerPivot.scaling.setAll(3);
 
     sceneData.farmer = farmerPivot;
 
-    // Find farmer animations
     sceneData.farmerIdleAnimation =
       task.loadedAnimationGroups.find(
         (animationGroup) => animationGroup.name === "Idle"
@@ -240,7 +301,6 @@ function addAssets(sceneData: SceneData) {
     sceneData.farmerIdleAnimation?.start(true);
   };
 
-  // Load common trees
   const tree1 = assetsManager.addMeshTask(
     "tree1 task", "", assetPath, "CommonTree_1.gltf"
   );
@@ -249,31 +309,40 @@ function addAssets(sceneData: SceneData) {
     const root = task.loadedMeshes[0]!;
 
     const treePositions = [
-      [-48, -45], [-40, -47], [-32, -44], [-25, -48],
-      [-15, -46], [0, -48], [12, -47], [25, -46],
-      [38, -45], [48, -38], [-48, -25], [-45, -15],
-      [-48, 0], [-46, 15], [-48, 30], [-40, 43],
-      [-30, 47], [-18, 45], [-5, 48], [45, 35],
-      [48, 22], [46, 10], [47, -5], [-42, -30],
-      [-35, -20], [-30, -35], [-20, -38], [-40, 5],
-      [-38, 18], [-32, 35], [-18, 40], [-5, 42],
-      [5, -45],
+      new Vector3(-45, 0, -42),
+      new Vector3(-30, 0, -45),
+      new Vector3(-12, 0, -44),
+      new Vector3(10, 0, -43),
+      new Vector3(32, 0, -42),
+      new Vector3(46, 0, -28),
+      new Vector3(-46, 0, -12),
+      new Vector3(-43, 0, 15),
+      new Vector3(-35, 0, 38),
+      new Vector3(-15, 0, 45),
+      new Vector3(10, 0, 42),
+      new Vector3(35, 0, 42),
+      new Vector3(46, 0, 18),
+      new Vector3(43, 0, -5),
+      new Vector3(-25, 0, 18),
+      new Vector3(30, 0, 8),
+      new Vector3(-10, 0, 75),
+      new Vector3(40, 0, 88),
+      new Vector3(-8, 0, 112),
+      new Vector3(42, 0, 132),
     ];
-
     treePositions.forEach((position, index) => {
       const tree = index === 0
         ? root
         : root.clone("tree1_clone_" + index, null);
 
       if (tree) {
-        tree.position = new Vector3(position[0], 0, position[1]);
+        tree.position.copyFrom(position);
         tree.scaling = new Vector3(1.5, 1.5, 1.5);
         tree.rotation.y = index * 0.7;
       }
     });
   };
 
-  // Load pine trees
   const pine1 = assetsManager.addMeshTask(
     "pine1 task", "", assetPath, "Pine_1.gltf"
   );
@@ -282,27 +351,32 @@ function addAssets(sceneData: SceneData) {
     const root = task.loadedMeshes[0]!;
 
     const pinePositions = [
-      [-44, -38], [-36, -42], [-28, -38], [-18, -40],
-      [-8, -43], [8, -42], [20, -40], [32, -42],
-      [43, -30], [-43, -5], [-45, 10], [-42, 25],
-      [-35, 38], [-22, 42], [-8, 43], [45, 40],
-      [43, 27], [45, 12], [45, -15],
+      new Vector3(-38, 0, -35),
+      new Vector3(-18, 0, -38),
+      new Vector3(5, 0, -36),
+      new Vector3(28, 0, -35),
+      new Vector3(43, 0, -12),
+      new Vector3(-40, 0, 5),
+      new Vector3(-32, 0, 30),
+      new Vector3(-8, 0, 38),
+      new Vector3(20, 0, 35),
+      new Vector3(42, 0, 28),
+      new Vector3(-16, 0, 68),
+      new Vector3(42, 0, 105),
     ];
-
     pinePositions.forEach((position, index) => {
       const tree = index === 0
         ? root
         : root.clone("pine_clone_" + index, null);
 
       if (tree) {
-        tree.position = new Vector3(position[0], 0, position[1]);
+        tree.position.copyFrom(position);
         tree.scaling = new Vector3(1.7, 1.7, 1.7);
         tree.rotation.y = index * 0.8;
       }
     });
   };
 
-  // Load twisted trees
   const twistedTree = assetsManager.addMeshTask(
     "twistedTree task", "", assetPath, "TwistedTree_1.gltf"
   );
@@ -311,25 +385,26 @@ function addAssets(sceneData: SceneData) {
     const root = task.loadedMeshes[0]!;
 
     const twistedPositions = [
-      [-48, -35], [-38, -48], [-25, -45], [-12, -48],
-      [15, -47], [30, -48], [45, -42], [-48, 22],
-      [-42, 40], [-25, 48], [45, 35], [48, 15],
+      new Vector3(-47, 0, -30),
+      new Vector3(40, 0, -38),
+      new Vector3(-44, 0, 28),
+      new Vector3(45, 0, 42),
+      new Vector3(-25, 0, 52),
+      new Vector3(38, 0, 72),
     ];
-
     twistedPositions.forEach((position, index) => {
       const tree = index === 0
         ? root
         : root.clone("twisted_clone_" + index, null);
 
       if (tree) {
-        tree.position = new Vector3(position[0], 0, position[1]);
+        tree.position.copyFrom(position);
         tree.scaling = new Vector3(1.3, 1.3, 1.3);
         tree.rotation.y = index;
       }
     });
   };
 
-  // Load flower groups
   const flowers1 = assetsManager.addMeshTask(
     "flowers1 task", "", assetPath, "Flower_3_Group.gltf"
   );
@@ -338,12 +413,14 @@ function addAssets(sceneData: SceneData) {
     const root = task.loadedMeshes[0]!;
 
     const flowerPositions = [
-      [-20, -15], [-12, -18], [-5, -15], [-28, -5],
-      [-18, 18], [-8, 25], [-30, 20], [-22, 30],
-      [0, 30], [-35, 5], [5, 15], [-15, 35],
-      [-38, -20], [-35, -30], [-25, -35], [-15, -32],
-      [-38, 12], [-30, 25], [-20, 38], [-8, 40],
-      [5, 35], [-40, 30],
+      new Vector3(-32, 0, -8),
+      new Vector3(-12, 0, -32),
+      new Vector3(15, 0, -25),
+      new Vector3(-38, 0, 20),
+      new Vector3(-20, 0, 38),
+      new Vector3(8, 0, 32),
+      new Vector3(34, 0, 5),
+      new Vector3(-14, 0, 70),
     ];
 
     flowerPositions.forEach((position, index) => {
@@ -352,14 +429,13 @@ function addAssets(sceneData: SceneData) {
         : root.clone("flower3_clone_" + index, null);
 
       if (flower) {
-        flower.position = new Vector3(position[0], 0, position[1]);
+        flower.position.copyFrom(position);
         flower.scaling = new Vector3(2, 2, 2);
         flower.rotation.y = index * 0.6;
       }
     });
   };
 
-  // Load second flower variation
   const flowers2 = assetsManager.addMeshTask(
     "flowers2 task", "", assetPath, "Flower_4_Group.gltf"
   );
@@ -368,11 +444,13 @@ function addAssets(sceneData: SceneData) {
     const root = task.loadedMeshes[0]!;
 
     const flowerPositions = [
-      [-32, -12], [-22, -25], [-8, -30], [-35, 15],
-      [-30, 30], [-15, 32], [5, 30], [-5, 38],
-      [-38, -10], [-25, 5], [-38, -20], [-35, -30],
-      [-25, -35], [-15, -32], [-38, 12], [-30, 25],
-      [-20, 38], [-8, 40],
+      new Vector3(-30, 0, -22),
+      new Vector3(-8, 0, -34),
+      new Vector3(24, 0, -20),
+      new Vector3(-38, 0, 24),
+      new Vector3(-18, 0, 42),
+      new Vector3(30, 0, 12),
+      new Vector3(38, 0, 78),
     ];
 
     flowerPositions.forEach((position, index) => {
@@ -381,14 +459,13 @@ function addAssets(sceneData: SceneData) {
         : root.clone("flower4_clone_" + index, null);
 
       if (flower) {
-        flower.position = new Vector3(position[0], 0, position[1]);
+        flower.position.copyFrom(position);
         flower.scaling = new Vector3(2, 2, 2);
         flower.rotation.y = index * 0.9;
       }
     });
   };
 
-  // Load individual petals
   const petals = assetsManager.addMeshTask(
     "petals task", "", assetPath, "Petal_1.gltf"
   );
@@ -397,24 +474,24 @@ function addAssets(sceneData: SceneData) {
     const root = task.loadedMeshes[0]!;
 
     const petalPositions = [
-      [-25, -8], [-15, -5], [5, -12], [-28, 15],
-      [-5, 22], [10, 28], [-35, 25], [-18, 35], [0, 40],
+      new Vector3(-24, 0, -8),
+      new Vector3(-6, 0, 18),
+      new Vector3(18, 0, 30),
+      new Vector3(-32, 0, 32),
     ];
-
     petalPositions.forEach((position, index) => {
       const flower = index === 0
         ? root
         : root.clone("petal_clone_" + index, null);
 
       if (flower) {
-        flower.position = new Vector3(position[0], 0, position[1]);
+        flower.position.copyFrom(position);
         flower.scaling = new Vector3(1.8, 1.8, 1.8);
         flower.rotation.y = index;
       }
     });
   };
 
-  // Load ferns
   const fern = assetsManager.addMeshTask(
     "fern task", "", assetPath, "Fern_1.gltf"
   );
@@ -423,25 +500,28 @@ function addAssets(sceneData: SceneData) {
     const root = task.loadedMeshes[0]!;
 
     const fernPositions = [
-      [-35, -30], [-20, -35], [5, -38], [30, -35],
-      [-38, 10], [-30, 30], [-5, 38], [20, 38],
-      [-42, -20], [-25, 40],
+      new Vector3(-35, 0, -28),
+      new Vector3(-12, 0, -35),
+      new Vector3(18, 0, -30),
+      new Vector3(38, 0, -8),
+      new Vector3(-38, 0, 18),
+      new Vector3(-18, 0, 38),
+      new Vector3(12, 0, 42),
+      new Vector3(36, 0, 62),
     ];
-
     fernPositions.forEach((position, index) => {
       const plant = index === 0
         ? root
         : root.clone("fern_clone_" + index, null);
 
       if (plant) {
-        plant.position = new Vector3(position[0], 0, position[1]);
+        plant.position.copyFrom(position);
         plant.scaling = new Vector3(2, 2, 2);
         plant.rotation.y = index * 0.7;
       }
     });
   };
 
-  // Load rocks
   const rock = assetsManager.addMeshTask(
     "rock task", "", assetPath, "Rock_Medium_1.gltf"
   );
@@ -450,25 +530,24 @@ function addAssets(sceneData: SceneData) {
     const root = task.loadedMeshes[0]!;
 
     const rockPositions = [
-      [-15, -22], [-12, -20], [-8, -22], [-30, 5],
-      [-27, 8], [-25, 12], [-22, 15], [-35, -15],
-      [-32, -18], [-10, 35], [0, 40], [-5, 42],
+      new Vector3(-20, 0, -18),
+      new Vector3(-34, 0, 12),
+      new Vector3(-8, 0, 38),
+      new Vector3(28, 0, 25),
     ];
-
     rockPositions.forEach((position, index) => {
       const stone = index === 0
         ? root
         : root.clone("rock_clone_" + index, null);
 
       if (stone) {
-        stone.position = new Vector3(position[0], 0, position[1]);
+        stone.position.copyFrom(position);
         stone.scaling = new Vector3(2, 2, 2);
         stone.rotation.y = index * 0.5;
       }
     });
   };
 
-  // Load pebbles
   const pebble = assetsManager.addMeshTask(
     "pebble task", "", assetPath, "Pebble_Round_1.gltf"
   );
@@ -477,25 +556,24 @@ function addAssets(sceneData: SceneData) {
     const root = task.loadedMeshes[0]!;
 
     const pebblePositions = [
-      [-18, -20], [-16, -18], [-13, -20], [-30, 7],
-      [-27, 10], [-24, 12], [-35, -17], [-32, -14],
-      [-10, 35], [-7, 38], [0, 40], [3, 42],
+      new Vector3(-18, 0, -20),
+      new Vector3(-30, 0, 12),
+      new Vector3(-8, 0, 38),
+      new Vector3(30, 0, 24),
     ];
-
     pebblePositions.forEach((position, index) => {
       const stone = index === 0
         ? root
         : root.clone("pebble_clone_" + index, null);
 
       if (stone) {
-        stone.position = new Vector3(position[0], 0, position[1]);
-        stone.scaling = new Vector3(1.5, 1.5, 1.5);
+        stone.position.copyFrom(position);
+        stone.scaling = new Vector3(1.8, 1.8, 1.8);
         stone.rotation.y = index;
       }
     });
   };
 
-  // Load mushrooms
   const mushroom = assetsManager.addMeshTask(
     "mushroom task", "", assetPath, "Mushroom_Common.gltf"
   );
@@ -504,18 +582,136 @@ function addAssets(sceneData: SceneData) {
     const root = task.loadedMeshes[0]!;
 
     const mushroomPositions = [
-      [-32, -28], [-28, -25], [-38, -30], [-35, 28],
-      [-30, 32], [-40, 25], [-25, 38], [-20, 35],
+      new Vector3(-32, 0, -28),
+      new Vector3(-38, 0, 25),
+      new Vector3(-18, 0, 38),
+      new Vector3(30, 0, 58),
     ];
-
     mushroomPositions.forEach((position, index) => {
       const plant = index === 0
         ? root
         : root.clone("mushroom_clone_" + index, null);
 
       if (plant) {
-        plant.position = new Vector3(position[0], 0, position[1]);
+        plant.position.copyFrom(position);
         plant.scaling = new Vector3(1.5, 1.5, 1.5);
+      }
+    });
+  };
+
+  const platformTrees = assetsManager.addMeshTask(
+    "platform trees task", "", assetPath, "CommonTree_1.gltf"
+  );
+
+  platformTrees.onSuccess = function (task) {
+    const root = task.loadedMeshes[0]!;
+
+    const treePositions = [
+      new Vector3(7, 1, 56),
+      new Vector3(22, 1, 76),
+      new Vector3(27, 1.5, 90),
+      new Vector3(9, 2, 111),
+      new Vector3(28, 2.5, 128),
+      new Vector3(17, 3, 145),
+    ];
+
+    treePositions.forEach((position, index) => {
+      const tree = index === 0
+        ? root
+        : root.clone("platform_tree_" + index, null);
+
+      if (tree) {
+        tree.position.copyFrom(position);
+        tree.scaling = new Vector3(2.2, 2.2, 2.2);
+        tree.rotation.y = index * 0.7;
+      }
+    });
+  };
+
+  const platformFlowers = assetsManager.addMeshTask(
+    "platform flowers task", "", assetPath, "Flower_3_Group.gltf"
+  );
+
+  platformFlowers.onSuccess = function (task) {
+    const root = task.loadedMeshes[0]!;
+    const flowerPositions = [
+      new Vector3(16, 1, 61),
+      new Vector3(12, 1.5, 78),
+      new Vector3(25, 2, 96),
+      new Vector3(12, 2.5, 105),
+      new Vector3(19, 3, 131),
+      new Vector3(29, 3.5, 146),
+    ];
+
+    flowerPositions.forEach((position, index) => {
+      const flower = index === 0 ? root : root.clone("platform_flower_" + index, null);
+      if (flower) {
+        flower.position.copyFrom(position);
+        flower.scaling = new Vector3(1.2, 1.2, 1.2);
+        flower.rotation.y = index * 0.6;
+      }
+    });
+  };
+
+  const platformFerns = assetsManager.addMeshTask(
+    "platform ferns task", "", assetPath, "Fern_1.gltf"
+  );
+
+  platformFerns.onSuccess = function (task) {
+    const root = task.loadedMeshes[0]!;
+    const fernPositions = [
+      new Vector3(19, 1, 56),
+      new Vector3(10, 1.5, 80),
+      new Vector3(30, 1.5, 94),
+      new Vector3(20, 2, 108),
+      new Vector3(12, 2.5, 129),
+      new Vector3(30, 3, 139),
+    ];
+
+    fernPositions.forEach((position, index) => {
+      const plant = index === 0 ? root : root.clone("platform_fern_" + index, null);
+      if (plant) {
+        plant.position.copyFrom(position);
+        plant.scaling = new Vector3(1.2, 1.2, 1.2);
+        plant.rotation.y = index * 0.7;
+      }
+    });
+  };
+
+  const pathTask = assetsManager.addMeshTask(
+    "stone path task", "", assetPath, "RockPath_Square_Small_1.gltf"
+  );
+
+  pathTask.onSuccess = function (task) {
+    const root = task.loadedMeshes[0]!;
+    const pathPositions = [
+      new Vector3(0.75, 0.05, 3.5),
+      new Vector3(1.5, 0.05, 7),
+      new Vector3(2.25, 0.05, 10.5),
+      new Vector3(3, 0.05, 14),
+      new Vector3(3.75, 0.05, 17.5),
+      new Vector3(4.5, 0.05, 21),
+      new Vector3(5.25, 0.05, 24.5),
+      new Vector3(6, 0.05, 28),
+      new Vector3(6.75, 0.05, 31.5),
+      new Vector3(7.5, 0.05, 35),
+      new Vector3(8.25, 0.05, 38.5),
+      new Vector3(9, 0.05, 42),
+      new Vector3(9.75, 0.05, 45.5),
+      new Vector3(10.5, 0.05, 49),
+      new Vector3(11.25, 0.05, 52.5),
+      new Vector3(12, 0.05, 56),
+    ];
+
+    pathPositions.forEach((position, index) => {
+      const pathPiece = index === 0
+        ? root
+        : root.clone("stone_path_" + index, null);
+
+      if (pathPiece) {
+        pathPiece.position.copyFrom(position);
+        pathPiece.scaling = new Vector3(2.5, 2.5, 2.5);
+        pathPiece.rotation.y = -Math.PI / 4;
       }
     });
   };
@@ -537,7 +733,6 @@ export default function createStartScene(
 ) {
   const sceneData: SceneData = { scene: new Scene(engine) };
 
-  // Enable physics before creating physics objects
   sceneData.scene.enablePhysics(
     new Vector3(0, -9.81, 0),
     havokPlugin
@@ -548,12 +743,12 @@ export default function createStartScene(
   sceneData.camera = createFollowCamera(sceneData.scene);
 
   createSky(sceneData.scene);
+  createPlatforms(sceneData.scene);
   createCollectibleGui(sceneData);
   addAssets(sceneData);
   createCrystals(sceneData);
 
   return sceneData;
 }
-
 
 
