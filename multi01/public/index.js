@@ -342063,7 +342063,7 @@ init_mrdlBackplate_vertex();
 RegisterMRDLBackplateMaterial();
 // scene1/createStartScene.ts
 var naturePath = "./assets/nature/glTF/";
-var generalPath = "./assets/nature/gltf/";
+var generalPath = "./assets/nature/glTF/";
 var platforms = [
   {
     position: new Vector3(-28.75, 1, -12.5),
@@ -342546,7 +342546,7 @@ function createStartScene(engine, havokPlugin) {
 
 // scene2/createStartScene.ts
 var naturePath2 = "./assets/nature/glTF/";
-var generalPath2 = "./assets/nature/gltf/";
+var generalPath2 = "./assets/nature/glTF/";
 var platforms2 = [
   {
     position: new Vector3(-28.75, 1, -12.5),
