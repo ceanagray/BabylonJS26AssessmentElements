@@ -152,19 +152,19 @@ function createLight(scene: Scene) { // Sets the sunset lighting and fog
 
   const sunlight = new DirectionalLight( // Directional light for the sunset effect
     "sunlight",
-    new Vector3(-0.6, -1, 0.4),
+    new Vector3(-0.6, -1, 0.4),// Set the light direction
     scene
   );
 
-  sunlight.intensity = 1.1;
-  sunlight.diffuse = new Color3(1, 0.62, 0.48);
-  sunlight.specular = new Color3(1, 0.72, 0.65);
+  sunlight.intensity = 1.1; // sunlight.intensity = 1.1; 
+  sunlight.diffuse = new Color3(1, 0.62, 0.48); // sunlight color for a warm sunset effect
+  sunlight.specular = new Color3(1, 0.72, 0.65); // sunlight specular color
 
-  scene.ambientColor = new Color3(0.35, 0.2, 0.3);
+  scene.ambientColor = new Color3(0.35, 0.2, 0.3); // Set the ambient color for a warm sunset effect
 
-  scene.fogMode = Scene.FOGMODE_EXP;
-  scene.fogColor = new Color3(0.78, 0.52, 0.62);
-  scene.fogDensity = 0.002;
+  scene.fogMode = Scene.FOGMODE_EXP; // Set the fog mode to exponential for a more natural look
+  scene.fogColor = new Color3(0.78, 0.52, 0.62); // Set the fog color to a warm pinkish hue
+  scene.fogDensity = 0.002; // Set the fog density to a low value for a subtle effect
 
   return light;
 }
@@ -371,15 +371,15 @@ function createCoins( // Creates the coins and handles collecting them
     platform.coins?.forEach(([x, z, height]) => { // Check each platform for coin positions
       positions.push(
         new Vector3(
-          platform.position.x + x,
-          platform.position.y + 0.5 + height,
-          platform.position.z + z
+          platform.position.x + x, // Calculate the X position for the coin
+          platform.position.y + 0.5 + height, // Calculate the Y position for the coin
+          platform.position.z + z // Calculate the Z position for the coin
         )
       );
     });
   });
 
-  positions.push(new Vector3(0, 3, 0));
+  positions.push(new Vector3(0, 3, 0)); // Add a coin to the main island
 
   positions.forEach((position, index) => {
     const task = assetsManager.addMeshTask( // Load the gold coin model
@@ -413,8 +413,8 @@ function createCoins( // Creates the coins and handles collecting them
       coin.rotation.y += scene.getEngine().getDeltaTime() * 0.0015; // Rotate the coin while it is active
 
       const distance = Vector3.Distance( // Measure the distance between the farmer and coin
-        farmer.getAbsolutePosition(),
-        coin.getAbsolutePosition()
+        farmer.getAbsolutePosition(), // Get the farmer's position in the scene
+        coin.getAbsolutePosition() // Get the coin's position in the scene
       );
 
       if (distance < 2) { // Collect the coin when the farmer is close
@@ -507,10 +507,11 @@ function addMainIslandScenery( // Adds scenery to the main island
       new Vector3(15, 0.5, 9),
     ];
 
-    positions.forEach((position, index) => {
+    positions.forEach((position, index) => // Place each flower in the scene
+      {
       if (index === 0) {
-        root.position.copyFrom(position);
-        root.scaling.setAll(1.5);
+        root.position.copyFrom(position); // Place the first flower in the scene
+        root.scaling.setAll(1.5); // Set the first flower's size
       } else {
         cloneAt(
           root,
@@ -535,7 +536,7 @@ function addMainIslandScenery( // Adds scenery to the main island
     if (!root) return;
 
     const positions = [ // Choose where the crates should be placed
-      new Vector3(-10, 0.5, -5),
+      new Vector3(-10, 0.5, -5), // 
       new Vector3(-14, 0.5, 5),
       new Vector3(10, 0.5, 10),
       new Vector3(13, 0.5, -5),
@@ -544,7 +545,7 @@ function addMainIslandScenery( // Adds scenery to the main island
     positions.forEach((position, index) => {
       if (index === 0) {
         root.position.copyFrom(position);
-        root.scaling.setAll(2.8);
+        root.scaling.setAll(2.8); //
       } else {
         cloneAt(
           root,
@@ -772,14 +773,14 @@ function createFireflies(scene: Scene) { // Creates the floating firefly particl
   const fireflies = positions.map((position, index) => { // Create each firefly particle
     const firefly = MeshBuilder.CreateSphere( // Create a small sphere for each firefly
       `firefly${index}`,
-      { diameter: 0.18, segments: 4 },
+      { diameter: 0.18, segments: 4 }, // Set the size and detail of the firefly sphere
       scene
     );
 
     firefly.material = material;
     firefly.position.copyFrom(position); // Apply the glowing material
 
-    return { firefly, start: position.clone(), phase: index * 0.8 };
+    return { firefly, start: position.clone(), phase: index * 0.8 }; // Store the firefly's starting position and a phase offset for smooth movement
   });
 
   let elapsed = 0;
@@ -788,7 +789,7 @@ function createFireflies(scene: Scene) { // Creates the floating firefly particl
     elapsed += scene.getEngine().getDeltaTime() / 1000; // Track time so the particles move smoothly
 
     fireflies.forEach(({ firefly, start, phase }) => { // Update the fireflies every frame
-      firefly.position.y = start.y + Math.sin(elapsed * 1.5 + phase) * 0.5;
+      firefly.position.y = start.y + Math.sin(elapsed * 1.5 + phase) * 0.5; // Move each firefly gently up and down
       firefly.position.x = start.x + Math.sin(elapsed + phase) * 0.3; // Move each firefly gently up and down
     });
   });
@@ -838,8 +839,9 @@ export default function createStartScene( // Creates and returns scene one
 ) {
   const sceneData: SceneData = { scene: new Scene(engine) }; // Create the scene and its scene data
 
-  sceneData.scene.enablePhysics( // Enable physics and set the scene gravity
-    new Vector3(0, -9.81, 0),
+  sceneData.scene.enablePhysics // enable the physics engine for the scene
+  ( 
+    new Vector3(0, -9.81, 0), // Set the gravity 
     havokPlugin
   );
 
